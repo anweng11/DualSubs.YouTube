@@ -43,7 +43,7 @@
       "type": "text",
       "val": "",
       "placeholder": "sk-...",
-      "desc": "填入 DeepSeek API Key。"
+      "desc": "填入 DeepSeek 官方 API Key。"
     },
     {
       "id": "@DualSubs.API.Settings.UseOpenAI",
@@ -62,22 +62,22 @@
     },
     {
       "id": "@DualSubs.API.Settings.UseCustom",
-      "name": "[自定义中转站] 启用自定义中转站",
+      "name": "[自定义中转站 1] 启用自定义中转站 1",
       "type": "boolean",
       "val": false,
       "desc": "支持 OpenAI /v1/chat/completions 与 Codex /v1/responses。"
     },
     {
       "id": "@DualSubs.API.Settings.CustomKey",
-      "name": "[自定义中转站] API 密钥",
+      "name": "[自定义中转站 1] API 密钥",
       "type": "text",
       "val": "",
       "placeholder": "sk-...",
-      "desc": "填入中转站提供的密钥。"
+      "desc": "填入中转站 1 的密钥。"
     },
     {
       "id": "@DualSubs.API.Settings.CustomUrl",
-      "name": "[自定义中转站] 接口地址",
+      "name": "[自定义中转站 1] 接口地址",
       "type": "text",
       "val": "",
       "placeholder": "https://xxx.com/v1 或 https://xxx.com/v1/responses",
@@ -85,11 +85,42 @@
     },
     {
       "id": "@DualSubs.API.Settings.CustomModel",
-      "name": "[自定义中转站] 模型名（可选）",
+      "name": "[自定义中转站 1] 模型名（可选）",
       "type": "text",
       "val": "",
       "placeholder": "留空默认 gpt-4o-mini",
-      "desc": "留空默认 gpt-4o-mini，建议填轻量快模型避免超时。"
+      "desc": "如 ling-3.2-air、deepseek-flash 等。"
+    },
+    {
+      "id": "@DualSubs.API.Settings.UseCustom2",
+      "name": "[自定义中转站 2] 启用自定义中转站 2",
+      "type": "boolean",
+      "val": false,
+      "desc": "第二个自定义槽位，可存另一个模型或另一家中转站，一键切换。"
+    },
+    {
+      "id": "@DualSubs.API.Settings.Custom2Key",
+      "name": "[自定义中转站 2] API 密钥",
+      "type": "text",
+      "val": "",
+      "placeholder": "sk-...",
+      "desc": "填入中转站 2 的密钥。"
+    },
+    {
+      "id": "@DualSubs.API.Settings.Custom2Url",
+      "name": "[自定义中转站 2] 接口地址",
+      "type": "text",
+      "val": "",
+      "placeholder": "https://xxx.com/v1 或 https://xxx.com/v1/responses",
+      "desc": "填中转站 2 的 base_url。"
+    },
+    {
+      "id": "@DualSubs.API.Settings.Custom2Model",
+      "name": "[自定义中转站 2] 模型名（可选）",
+      "type": "text",
+      "val": "",
+      "placeholder": "留空默认 gpt-4o-mini",
+      "desc": "如 deepseek-flash、deepseek-v3.2 等。"
     },
     {
       "id": "@DualSubs.API.Settings.ApiMode",
@@ -97,11 +128,12 @@
       "type": "selects",
       "val": "Auto",
       "items": [
-        { "key": "Auto", "label": "自动（按已开启顺序：Gemini → DeepSeek → OpenAI → 中转）" },
+        { "key": "Auto", "label": "自动（Gemini → DeepSeek → OpenAI → 中转 1 → 中转 2）" },
         { "key": "Gemini", "label": "优先 Gemini" },
         { "key": "DeepSeek", "label": "优先 DeepSeek" },
         { "key": "OpenAI", "label": "优先 OpenAI" },
-        { "key": "Custom", "label": "优先自定义中转站" },
+        { "key": "Custom", "label": "优先自定义中转站 1" },
+        { "key": "Custom2", "label": "优先自定义中转站 2" },
         { "key": "Google", "label": "强制仅用 Google 免费翻译" }
       ],
       "desc": "全部 API 关闭时默认用 Google；同时开启多个 API 时按此顺序优先。"

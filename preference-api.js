@@ -19,6 +19,10 @@
     CustomKey: "",
     CustomUrl: "",
     CustomModel: "",
+    UseCustom2: false,
+    Custom2Key: "",
+    Custom2Url: "",
+    Custom2Model: "",
     UseGoogle: true,
   };
 
@@ -54,7 +58,7 @@
     const root = readRoot(STORE_KEY);
     if (!isRecord(root.API)) root.API = {};
     const clean = {
-      ApiMode: ["Auto", "Gemini", "DeepSeek", "OpenAI", "Custom", "Google"].includes(next.ApiMode) ? next.ApiMode : "Auto",
+      ApiMode: ["Auto", "Gemini", "DeepSeek", "OpenAI", "Custom", "Custom2", "Google"].includes(next.ApiMode) ? next.ApiMode : "Auto",
       UseGemini: Boolean(next.UseGemini),
       GeminiKey: String(next.GeminiKey || "").trim(),
       UseDeepSeek: Boolean(next.UseDeepSeek),
@@ -65,6 +69,10 @@
       CustomKey: String(next.CustomKey || "").trim(),
       CustomUrl: String(next.CustomUrl || "").trim(),
       CustomModel: String(next.CustomModel || "").trim(),
+      UseCustom2: Boolean(next.UseCustom2),
+      Custom2Key: String(next.Custom2Key || "").trim(),
+      Custom2Url: String(next.Custom2Url || "").trim(),
+      Custom2Model: String(next.Custom2Model || "").trim(),
       UseGoogle: next.UseGoogle === undefined ? true : Boolean(next.UseGoogle),
     };
     root.API.Settings = clean;
@@ -228,7 +236,7 @@ input[type=text],input[type=password],select{width:100%;padding:10px 12px;border
 </head>
 <body>
 <div class="wrap">
-  <h1>🔑 YouTube 翻译 API <span style="font-size:13px;font-weight:500;color:var(--muted)">v1.6.28</span></h1>
+  <h1>🔑 YouTube 翻译 API <span style="font-size:13px;font-weight:500;color:var(--muted)">v1.6.29</span></h1>
   <p class="sub">模块其他配置均以 Surge 模块参数为准。这里只控制翻译 API：全部关闭时默认用 <b>Google 免费翻译</b>；打开哪家并填好密钥，就用哪家翻译。</p>
   <div class="badge"><span class="dot"></span><span id="status">检测中…</span></div>
 
@@ -250,12 +258,20 @@ input[type=text],input[type=password],select{width:100%;padding:10px 12px;border
     <div class="row col"><div class="keybox"><input id="OpenAIKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="OpenAIKey">显示</button></div></div>
   </div>
 
-  <div class="sec">自定义中转站（Codex / OpenCode）</div>
+  <div class="sec">自定义中转站 1（Codex / OpenCode / MaaS）</div>
   <div class="card">
-    <div class="row"><div><div class="lbl">启用自定义中转站</div><div class="hint">支持 /v1/chat/completions 与 /v1/responses</div></div><label class="sw"><input id="UseCustom" type="checkbox"><span class="sl"></span></label></div>
-    <div class="row col"><div class="keybox"><input id="CustomKey" type="password" autocomplete="off" spellcheck="false" placeholder="中转站密钥 sk-..."><button class="eye" type="button" data-for="CustomKey">显示</button></div></div>
+    <div class="row"><div><div class="lbl">启用自定义中转站 1</div><div class="hint">支持 /v1/chat/completions 与 /v1/responses</div></div><label class="sw"><input id="UseCustom" type="checkbox"><span class="sl"></span></label></div>
+    <div class="row col"><div class="keybox"><input id="CustomKey" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 1 密钥 sk-..."><button class="eye" type="button" data-for="CustomKey">显示</button></div></div>
     <div class="row col"><input id="CustomUrl" type="text" autocomplete="off" spellcheck="false" placeholder="接口地址：https://xxx.com/v1 或 .../v1/responses"></div>
-    <div class="row col"><input id="CustomModel" type="text" autocomplete="off" spellcheck="false" placeholder="模型名（可选，留空默认 gpt-4o-mini）"></div>
+    <div class="row col"><input id="CustomModel" type="text" autocomplete="off" spellcheck="false" placeholder="模型名（如 ling-3.2-air，留空默认 gpt-4o-mini）"></div>
+  </div>
+
+  <div class="sec">自定义中转站 2（第二个模型 / 中转）</div>
+  <div class="card">
+    <div class="row"><div><div class="lbl">启用自定义中转站 2</div><div class="hint">可独立存另一套模型或中转站，随时一键开关</div></div><label class="sw"><input id="UseCustom2" type="checkbox"><span class="sl"></span></label></div>
+    <div class="row col"><div class="keybox"><input id="Custom2Key" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 2 密钥 sk-..."><button class="eye" type="button" data-for="Custom2Key">显示</button></div></div>
+    <div class="row col"><input id="Custom2Url" type="text" autocomplete="off" spellcheck="false" placeholder="接口地址：https://xxx.com/v1 或 .../v1/responses"></div>
+    <div class="row col"><input id="Custom2Model" type="text" autocomplete="off" spellcheck="false" placeholder="模型名（如 deepseek-flash，留空默认 gpt-4o-mini）"></div>
   </div>
 
   <div class="sec">优先级与兜底</div>
@@ -263,11 +279,12 @@ input[type=text],input[type=password],select{width:100%;padding:10px 12px;border
     <div class="row col">
       <div class="lbl">同时开启多个 API 时的优先顺序</div>
       <select id="ApiMode">
-        <option value="Auto">自动（按已开启顺序：Gemini → DeepSeek → OpenAI → 中转）</option>
+        <option value="Auto">自动（Gemini → DeepSeek → OpenAI → 中转 1 → 中转 2）</option>
         <option value="Gemini">优先 Gemini</option>
         <option value="DeepSeek">优先 DeepSeek</option>
         <option value="OpenAI">优先 OpenAI</option>
-        <option value="Custom">优先自定义中转站</option>
+        <option value="Custom">优先自定义中转站 1</option>
+        <option value="Custom2">优先自定义中转站 2</option>
         <option value="Google">强制仅用 Google 免费翻译</option>
       </select>
     </div>
@@ -281,7 +298,7 @@ input[type=text],input[type=password],select{width:100%;padding:10px 12px;border
 <script>
 const state = ${safeJson};
 const $ = id => document.getElementById(id);
-const fields = ["ApiMode","UseGemini","GeminiKey","UseDeepSeek","DeepSeekKey","UseOpenAI","OpenAIKey","UseCustom","CustomKey","CustomUrl","CustomModel","UseGoogle"];
+const fields = ["ApiMode","UseGemini","GeminiKey","UseDeepSeek","DeepSeekKey","UseOpenAI","OpenAIKey","UseCustom","CustomKey","CustomUrl","CustomModel","UseCustom2","Custom2Key","Custom2Url","Custom2Model","UseGoogle"];
 
 function fill(d){
   for(const k of fields){
@@ -307,7 +324,8 @@ function updateStatus(){
   if(d.UseGemini&&d.GeminiKey) active.push("Gemini");
   if(d.UseDeepSeek&&d.DeepSeekKey) active.push("DeepSeek");
   if(d.UseOpenAI&&d.OpenAIKey) active.push("OpenAI");
-  if(d.UseCustom&&d.CustomKey&&d.CustomUrl) active.push("自定义中转");
+  if(d.UseCustom&&d.CustomKey&&d.CustomUrl) active.push("中转1("+(d.CustomModel||"gpt-4o-mini")+")");
+  if(d.UseCustom2&&d.Custom2Key&&d.Custom2Url) active.push("中转2("+(d.Custom2Model||"gpt-4o-mini")+")");
   if(d.ApiMode==="Google"||!active.length){
     $("status").textContent="当前生效：Google 默认翻译";
   }else{
