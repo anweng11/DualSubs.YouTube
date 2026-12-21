@@ -1,0 +1,117 @@
+{
+  "id": "DualSubs.API_Translate",
+  "name": "🔑 翻译器 API（多密钥开关）",
+  "descs_html": [
+    "在这里单独开关和填写多个翻译 API 密钥，所有配置仅保存在你本机 Surge 中，不会上传。",
+    "官方平台（Gemini / DeepSeek / OpenAI）<b>只需打开开关并填密钥</b>；填完记得点页面底端右下角<b>保存</b>。"
+  ],
+  "keys": [
+    "@DualSubs.YouTube.Settings"
+  ],
+  "author": "@DualSubs / anwen",
+  "repo": "https://github.com/anweng11/DualSubs.YouTube",
+  "icons": [
+    "https://github.com/DualSubs/YouTube/raw/main/src/assets/icon.png",
+    "https://github.com/DualSubs/YouTube/raw/main/src/assets/icon.png"
+  ],
+  "settings": [
+    {
+      "id": "@DualSubs.YouTube.Settings.ApiMode",
+      "name": "优先使用的翻译引擎",
+      "type": "selects",
+      "val": "Auto",
+      "items": [
+        { "key": "Auto", "label": "自动（按已开启顺序：Gemini → DeepSeek → OpenAI → 中转）" },
+        { "key": "Gemini", "label": "优先 Gemini" },
+        { "key": "DeepSeek", "label": "优先 DeepSeek" },
+        { "key": "OpenAI", "label": "优先 OpenAI" },
+        { "key": "Custom", "label": "优先自定义中转站（Codex / OpenCode）" },
+        { "key": "Google", "label": "仅用 Google 免费翻译" }
+      ],
+      "desc": "决定优先走哪家 API，关闭某家开关后会自动跳过它。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.UseGemini",
+      "name": "启用 Gemini",
+      "type": "boolean",
+      "val": true,
+      "desc": "自动使用 gemini-3.5-flash-lite（503 时自动冷却并切 2.5-flash-lite），只需填密钥。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.GeminiKey",
+      "name": "Gemini 密钥",
+      "type": "text",
+      "val": "",
+      "placeholder": "AIzaSy...",
+      "desc": "Google AI Studio 密钥（Surge 中 AI 组走美国等非香港节点）。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.UseDeepSeek",
+      "name": "启用 DeepSeek",
+      "type": "boolean",
+      "val": false,
+      "desc": "已内置官方地址与 deepseek-chat，只需填密钥。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.DeepSeekKey",
+      "name": "DeepSeek 密钥",
+      "type": "text",
+      "val": "",
+      "placeholder": "sk-...",
+      "desc": "填入 DeepSeek API Key。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.UseOpenAI",
+      "name": "启用 OpenAI",
+      "type": "boolean",
+      "val": false,
+      "desc": "已内置官方地址与 gpt-4o-mini，只需填密钥。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.OpenAIKey",
+      "name": "OpenAI 密钥",
+      "type": "text",
+      "val": "",
+      "placeholder": "sk-...",
+      "desc": "填入 OpenAI 官方 API Key。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.UseCustom",
+      "name": "启用自定义中转站（Codex / OpenCode）",
+      "type": "boolean",
+      "val": false,
+      "desc": "支持 OpenAI /v1/chat/completions 与 Codex /v1/responses 中转站。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.CustomKey",
+      "name": "自定义中转站密钥",
+      "type": "text",
+      "val": "",
+      "placeholder": "sk-...",
+      "desc": "填入中转站提供的密钥。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.CustomUrl",
+      "name": "自定义中转站地址",
+      "type": "text",
+      "val": "",
+      "placeholder": "https://xxx.com/v1 或 https://xxx.com/v1/responses",
+      "desc": "填中转站 base_url；若是纯 Codex 通道，末尾加上 /responses。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.CustomModel",
+      "name": "自定义中转站模型（可选）",
+      "type": "text",
+      "val": "",
+      "placeholder": "留空默认 gpt-4o-mini（可填 gpt-5-mini 等）",
+      "desc": "留空默认 gpt-4o-mini，建议填轻量快模型避免超时。"
+    },
+    {
+      "id": "@DualSubs.YouTube.Settings.UseGoogle",
+      "name": "启用 Google 免费翻译兜底",
+      "type": "boolean",
+      "val": true,
+      "desc": "前面所选 API 超时或 503 过载时 1 秒自动切 Google 兜底，建议保持开启。"
+    }
+  ]
+}
