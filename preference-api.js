@@ -226,7 +226,7 @@ input[type=text],input[type=password],select{width:100%;padding:10px 12px;border
 </head>
 <body>
 <div class="wrap">
-  <h1>🔑 YouTube 翻译 API</h1>
+  <h1>🔑 YouTube 翻译 API <span style="font-size:13px;font-weight:500;color:var(--muted)">v1.6.22</span></h1>
   <p class="sub">模块其他配置均以 Surge 模块参数为准。这里只控制翻译 API：全部关闭时默认用 <b>Google 免费翻译</b>；打开哪家并填好密钥，就用哪家翻译。</p>
   <div class="badge"><span class="dot"></span><span id="status">检测中…</span></div>
 
