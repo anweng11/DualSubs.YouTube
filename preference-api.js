@@ -327,12 +327,12 @@ h1{font-size:34px;font-weight:700;line-height:1.15;margin:0}
 /* Sheet */
 .scrim{position:fixed;inset:0;z-index:10;background:rgba(17,17,19,.28);opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;max-width:560px;margin:0 auto;
+.sheet{position:fixed;left:16px;right:16px;top:50%;z-index:11;max-width:528px;margin:0 auto;
   background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
-  border:.5px solid var(--rim);border-radius:28px 28px 0 0;box-shadow:var(--shadow);
-  padding:10px 0 calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  transform:translateY(105%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
-.sheet.on{transform:none;visibility:visible;transition:transform .3s ease}
+  border:.5px solid var(--rim);border-radius:28px;box-shadow:var(--shadow);
+  padding:18px 0;
+  transform:translateY(-50%) scale(.96);opacity:0;visibility:hidden;transition:transform .25s ease,opacity .25s ease,visibility 0s .25s}
+.sheet.on{transform:translateY(-50%) scale(1);opacity:1;visibility:visible;transition:transform .25s ease,opacity .25s ease}
 .scrim{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .scrim.on{opacity:1;visibility:visible;transition:opacity .3s}
 .sheet{max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -389,7 +389,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.47</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.48</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -467,7 +467,6 @@ section{scroll-margin-top:16px}
 </main>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="providerSheet" role="dialog" aria-label="服务商设置">
-  <div class="grabzone" id="grabZone"><div class="grabber"></div></div>
   <div class="sheet-in"><div class="label" id="sheetTitle" style="margin-top:0"></div><div id="sheetBody"></div></div>
 </div>
 <nav class="tabwrap" aria-label="主导航">
@@ -604,12 +603,6 @@ function openProvider(name){const card=$("card-"+name);if(!card)return;closeShee
 function closeSheet(keep){if(sheetCard&&sheetHome)sheetHome.appendChild(sheetCard);sheetCard=null;sheetHome=null;sortCards();syncCards();if(!keep){sheet.classList.remove("on");scrim.classList.remove("on");sheet.style.transform="";}}
 scrim.onclick=()=>closeSheet();
 document.querySelectorAll(".mrow").forEach(r=>r.onclick=()=>openProvider(r.dataset.provider));
-(function(){let y0=null,dy=0;const gz=$("grabZone");
- gz.addEventListener("touchstart",e=>{y0=e.touches[0].clientY;dy=0;sheet.style.transition="none";},{passive:true});
- gz.addEventListener("touchmove",e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);sheet.style.transform="translateY("+dy+"px)";},{passive:true});
- const end=()=>{sheet.style.transition="";if(dy>90)closeSheet();else sheet.style.transform="";y0=null;dy=0;};
- gz.addEventListener("touchend",end);gz.addEventListener("touchcancel",end);
-})();
 fields.forEach(k=>{const el=$(k);if(el){el.addEventListener("change",updateStatus);el.addEventListener("input",updateStatus);}});
 document.addEventListener("focusout",()=>setTimeout(syncCards,0));
 $("saveBtn").onclick=save;$("testBtn").onclick=test;$("fabBtn").onclick=test;
