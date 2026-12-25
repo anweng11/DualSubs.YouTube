@@ -376,7 +376,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.36</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.37</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -388,35 +388,35 @@ section{scroll-margin-top:16px}
     <div class="label">Gemini（仅填密钥）</div>
     <div class="panel">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 Gemini</span><div class="s">自动使用 gemini-3.5-flash-lite（503 自动切 2.5）</div></span><label class="sw"><input id="UseGemini" type="checkbox"><span class="sl"></span></label></div>
-      <div class="field"><label>API Key</label><div class="inwrap"><input id="GeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIzaSy..."><button class="eye" type="button" data-for="GeminiKey" aria-label="显示或隐藏">👁</button></div></div>
+      <div class="field"><label>API Key</label><div class="inwrap"><input id="GeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIzaSy..."><button class="eye" type="button" data-for="GeminiKey" aria-label="显示或隐藏"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div></div>
       
     </div>
     
     <div class="label">DeepSeek（仅填密钥）</div>
     <div class="panel">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 DeepSeek</span><div class="s">已内置官方地址与 deepseek-chat</div></span><label class="sw"><input id="UseDeepSeek" type="checkbox"><span class="sl"></span></label></div>
-      <div class="field"><label>API Key</label><div class="inwrap"><input id="DeepSeekKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="DeepSeekKey" aria-label="显示或隐藏">👁</button></div></div>
+      <div class="field"><label>API Key</label><div class="inwrap"><input id="DeepSeekKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="DeepSeekKey" aria-label="显示或隐藏"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div></div>
       
     </div>
     
     <div class="label">OpenAI（仅填密钥）</div>
     <div class="panel">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 OpenAI</span><div class="s">已内置官方地址与 gpt-4o-mini</div></span><label class="sw"><input id="UseOpenAI" type="checkbox"><span class="sl"></span></label></div>
-      <div class="field"><label>API Key</label><div class="inwrap"><input id="OpenAIKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="OpenAIKey" aria-label="显示或隐藏">👁</button></div></div>
+      <div class="field"><label>API Key</label><div class="inwrap"><input id="OpenAIKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="OpenAIKey" aria-label="显示或隐藏"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div></div>
       
     </div>
     
     <div class="label">自定义中转站 1</div>
     <div class="panel">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 自定义中转站 1</span><div class="s">支持 /v1/chat/completions 与 /v1/responses</div></span><label class="sw"><input id="UseCustom" type="checkbox"><span class="sl"></span></label></div>
-      <div class="field"><label>API Key</label><div class="inwrap"><input id="CustomKey" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 1 密钥 sk-..."><button class="eye" type="button" data-for="CustomKey" aria-label="显示或隐藏">👁</button></div></div>
+      <div class="field"><label>API Key</label><div class="inwrap"><input id="CustomKey" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 1 密钥 sk-..."><button class="eye" type="button" data-for="CustomKey" aria-label="显示或隐藏"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div></div>
       <div class="field"><label>接口地址</label><div class="inwrap"><input id="CustomUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://xxx.com/v1 或 .../v1/responses"></div></div>
     </div>
     
     <div class="label">自定义中转站 2</div>
     <div class="panel">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 自定义中转站 2</span><div class="s">可独立存另一套模型或中转站</div></span><label class="sw"><input id="UseCustom2" type="checkbox"><span class="sl"></span></label></div>
-      <div class="field"><label>API Key</label><div class="inwrap"><input id="Custom2Key" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 2 密钥 sk-..."><button class="eye" type="button" data-for="Custom2Key" aria-label="显示或隐藏">👁</button></div></div>
+      <div class="field"><label>API Key</label><div class="inwrap"><input id="Custom2Key" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 2 密钥 sk-..."><button class="eye" type="button" data-for="Custom2Key" aria-label="显示或隐藏"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div></div>
       <div class="field"><label>接口地址</label><div class="inwrap"><input id="Custom2Url" type="text" autocomplete="off" spellcheck="false" placeholder="https://xxx.com/v1 或 .../v1/responses"></div></div>
     </div>
   <div class="savebar"><button class="primary" id="saveBtn" type="button">保存</button><p class="savenote" id="saveNote">保存到 Surge，立即生效</p></div>
@@ -488,7 +488,8 @@ async function save(){
   }catch(e){toast("保存失败："+e.message);}
   finally{btn.disabled=false;btn.textContent="保存";}
 }
-document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.for);i.type=i.type==="password"?"text":"password";});
+const EYE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>',EYESLASH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3.3 3.7M6.6 7.3A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2"/></svg>';
+document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.for);const show=i.type==="password";i.type=show?"text":"password";b.innerHTML=show?EYESLASH:EYE;});
 document.querySelectorAll(".vendor").forEach(b=>b.onclick=()=>{$("ApiMode").value=b.dataset.mode;updateStatus();});
 function switchView(name){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+name));
