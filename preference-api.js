@@ -404,7 +404,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.7.6</span></h1>
+    <h1>翻译接口 <span class="ver">v1.7.7</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -499,8 +499,8 @@ const $ = id => document.getElementById(id);
 const fields = ["ApiMode","VendorOrder","UseGemini","GeminiKey","UseDeepSeek","DeepSeekKey","UseOpenAI","OpenAIKey","UseCustom","CustomKey","CustomUrl","CustomModel","UseCustom2","Custom2Key","Custom2Url","Custom2Model","UseGoogle"];
 function syncVendors(){document.querySelectorAll(".vendor").forEach(b=>{const on=b.dataset.mode===$("ApiMode").value;b.classList.toggle("sel",on);});}
 function currentOrder(){return [...document.querySelectorAll("#vendorPanel .vendor")].map(b=>b.dataset.mode).filter(m=>m!=="Auto").join(",");}
-function applyOrder(v){const wrap=$("vendorPanel");if(!wrap)return;const want=String(v||"").split(",").map(x=>x.trim()).filter(Boolean);const btns=[...wrap.querySelectorAll(".vendor")];const auto=btns.find(b=>b.dataset.mode==="Auto");if(auto)wrap.appendChild(auto);for(const m of want){const b=btns.find(x=>x.dataset.mode===m);if(b)wrap.appendChild(b);}for(const b of btns)if(b.parentNode===wrap&&b!==auto&&!want.includes(b.dataset.mode))wrap.appendChild(b);const vo=$("VendorOrder");if(vo)vo.value=currentOrder();}
-function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}applyOrder(d.VendorOrder);sortCards();syncVendors();updateStatus();}
+function applyOrder(v){const wrap=$("vendorPanel");if(!wrap)return;const want=[...new Set(String(v||"").split(",").map(x=>x.trim()).filter(Boolean))];const btns=[...wrap.querySelectorAll(".vendor")];const auto=btns.find(b=>b.dataset.mode==="Auto");if(auto)wrap.appendChild(auto);for(const m of want){const b=btns.find(x=>x.dataset.mode===m);if(b)wrap.appendChild(b);}for(const b of btns)if(b.parentNode===wrap&&b!==auto&&!want.includes(b.dataset.mode))wrap.appendChild(b);const vo=$("VendorOrder");if(vo)vo.value=currentOrder();}
+function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}applyOrder((d.ApiMode&&d.ApiMode!=="Auto"?d.ApiMode+",":"")+(d.VendorOrder||""));sortCards();syncVendors();updateStatus();}
 function readForm(){const vo=$("VendorOrder");if(vo)vo.value=currentOrder();const d={};for(const k of fields){const el=$(k);if(!el)continue;d[k]=el.type==="checkbox"?el.checked:el.value.trim();}return d;}
 function shortModel(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const base=m.split("/").pop();const x=base.match(/^([a-zA-Z]+)[-_ ]?[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(x&&/\d/.test(x[2]))return (names[x[1].toLowerCase()]||x[1])+"-"+x[2].toLowerCase();const y=base.match(/([a-zA-Z]+)[^a-zA-Z0-9]*[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(y)return (names[y[1].toLowerCase()]||y[1])+"-"+y[2].toLowerCase();const z=base.match(/^([a-zA-Z]+)/);return z?(names[z[1].toLowerCase()]||z[1]):base;}
 function modelName(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const base=m.split("/").pop();const z=base.match(/^([a-zA-Z]+)/);return z?(names[z[1].toLowerCase()]||z[1]):base;}
@@ -510,19 +510,19 @@ function sortCards(){const bar=document.querySelector(".savebar");if(!bar)return
 function updateStatus(){
   const d=readForm();const active=[];
   const byMode={Gemini:()=>d.UseGemini&&d.GeminiKey?shortModel("gemini-3.5-flash-lite"):"",DeepSeek:()=>d.UseDeepSeek&&d.DeepSeekKey?shortModel("deepseek-chat"):"",OpenAI:()=>d.UseOpenAI&&d.OpenAIKey?shortModel("gpt-4o-mini"):"",Custom:()=>d.UseCustom&&d.CustomKey&&d.CustomUrl?shortModel(d.CustomModel||"gpt-4o-mini"):"",Custom2:()=>d.UseCustom2&&d.Custom2Key&&d.Custom2Url?shortModel(d.Custom2Model||"gpt-4o-mini"):""};
-  for(const m of currentOrder().split(",")){const f=byMode[m];const v=f?f():"";if(v)active.push(v);}
+  const seq=[...new Set([d.ApiMode,...currentOrder().split(",")])];for(const m of seq){const f=byMode[m];const v=f?f():"";if(v)active.push(v);}
   $("status").textContent=(d.ApiMode==="Google"||!active.length)?"Google 默认翻译":active.join(" → ")+(d.UseGoogle?"（失败兜底 Google）":"");
   syncVendors();syncCards();
 }
 let toastTimer;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2200);}
 function test(){updateStatus();toast($("status").textContent);}
-async function autoSaveOrder(){
+async function autoSaveOrder(msg){
   try{
-    const res=await fetch("/api/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({VendorOrder:currentOrder()})});
+    const res=await fetch("/api/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({VendorOrder:currentOrder(),ApiMode:$("ApiMode").value})});
     if(!res.ok)throw new Error("HTTP "+res.status);
     const d=await res.json();const vo=$("VendorOrder");if(vo&&d.VendorOrder)vo.value=d.VendorOrder;
-    toast("排序已保存");
+    toast(msg||"排序已保存");
   }catch(e){toast("排序保存失败："+e.message);}
 }
 async function save(){
@@ -585,7 +585,10 @@ document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.
     badge.addEventListener("click",e=>{e.stopPropagation();e.preventDefault();suppress=true;setTimeout(()=>suppress=false,350);setEditing(false);});}
   b.addEventListener("click",e=>{
     if(suppress||editing){e.preventDefault();return;}
-    $("ApiMode").value=b.dataset.mode;updateStatus();
+    $("ApiMode").value=b.dataset.mode;
+    if(b.dataset.mode!=="Auto"){const auto=wrap.querySelector('[data-mode="Auto"]');wrap.insertBefore(b,auto?auto.nextSibling:wrap.firstChild);}
+    const vo=$("VendorOrder");if(vo)vo.value=currentOrder();
+    sortCards();updateStatus();autoSaveOrder(b.dataset.mode==="Auto"?"已切 Auto 并保存":"已设为优先并保存");
   });
   b.addEventListener("touchstart",e=>{
     if(b.dataset.mode==="Auto")return;
@@ -649,6 +652,7 @@ fill(state);
         const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : {};
         const cur = readApiSettings();
         cur.VendorOrder = body.VendorOrder;
+        if (body.ApiMode !== undefined) cur.ApiMode = body.ApiMode;
         return replyJson(200, writeApiSettings(cur));
       } catch (e) {
         return replyJson(400, { error: e.message });
