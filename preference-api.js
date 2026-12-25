@@ -380,6 +380,8 @@ section{scroll-margin-top:16px}
 .pillbtn.flipping{animation:none!important}
 .pillbtn.dragging{animation:none!important;z-index:9;box-shadow:0 12px 26px #0004;opacity:.96}
 
+[id^="card-"] .field{display:none}
+#sheetBody [id^="card-"] .field{display:block}
 </style></head>
 <body><div class="atmosphere"></div>
 <main id="top">
@@ -388,7 +390,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.7.1</span></h1>
+    <h1>翻译接口 <span class="ver">v1.7.2</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
