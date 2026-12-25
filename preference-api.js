@@ -389,7 +389,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.46</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.47</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -489,6 +489,7 @@ function readForm(){const d={};for(const k of fields){const el=$(k);if(!el)conti
 function shortModel(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const base=m.split("/").pop();const x=base.match(/^([a-zA-Z]+)[-_ ]?[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(x&&/\d/.test(x[2]))return (names[x[1].toLowerCase()]||x[1])+"-"+x[2].toLowerCase();const y=base.match(/([a-zA-Z]+)[^a-zA-Z0-9]*[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(y)return (names[y[1].toLowerCase()]||y[1])+"-"+y[2].toLowerCase();const z=base.match(/^([a-zA-Z]+)/);return z?(names[z[1].toLowerCase()]||z[1]):base;}
 const cardKeys=[["Gemini","GeminiKey"],["DeepSeek","DeepSeekKey"],["OpenAI","OpenAIKey"],["Custom","CustomKey"],["Custom2","Custom2Key"]];
 function syncCards(){for(const [name,key] of cardKeys){const card=$("card-"+name),label=$("label-"+name);if(!card)continue;const has=Boolean($(key)&&$(key).value.trim());if(label)label.style.display=has?"":"none";if(card.parentNode===$("sheetBody"))card.style.display="";else if(!has&&card.contains(document.activeElement))card.style.display="";else card.style.display=has?"":"none";}}
+function sortCards(){const bar=document.querySelector(".savebar");if(!bar)return;const order=[...document.querySelectorAll("#vendorPanel .vendor")].map(b=>b.dataset.mode).filter(m=>cardKeys.some(c=>c[0]===m));for(const name of order){const label=$("label-"+name),card=$("card-"+name);if(label)bar.parentNode.insertBefore(label,bar);if(card&&card.parentNode!==$("sheetBody"))bar.parentNode.insertBefore(card,bar);}}
 function updateStatus(){
   const d=readForm();const active=[];
   if(d.UseGemini&&d.GeminiKey)active.push(shortModel("gemini-3.5-flash-lite"));
@@ -522,7 +523,7 @@ document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.
  function commitFirst(){
    const first=wrap.querySelector('.vendor:not([data-mode="Auto"])');
    if(first)$("ApiMode").value=first.dataset.mode;
-   updateStatus();
+   sortCards();updateStatus();
  }
  function endDrag(){
    if(!drag)return;
@@ -550,7 +551,7 @@ document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.
      const after=(y>r.top+r.height/2)||(Math.abs(y-(r.top+r.height/2))<r.height/2&&x>r.left+r.width/2);
      const ref=after?sib.nextSibling:sib;
      if(ref===drag||ref===drag.nextSibling)return;
-     flip(()=>wrap.insertBefore(drag,ref));
+     flip(()=>wrap.insertBefore(drag,ref));sortCards();
      sx=x-dx;sy=y-dy;
      return;
    }
@@ -600,7 +601,7 @@ function switchView(name){
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 const sheet=$("providerSheet"),scrim=$("scrim");let sheetCard=null,sheetHome=null;
 function openProvider(name){const card=$("card-"+name);if(!card)return;closeSheet(true);sheetCard=card;sheetHome=card.parentNode;$("sheetTitle").textContent=name==="Custom"?"自定义中转站 1":name==="Custom2"?"自定义中转站 2":name+"（仅填密钥）";$("sheetBody").appendChild(card);syncCards();sheet.classList.add("on");scrim.classList.add("on");}
-function closeSheet(keep){if(sheetCard&&sheetHome)sheetHome.appendChild(sheetCard);sheetCard=null;sheetHome=null;syncCards();if(!keep){sheet.classList.remove("on");scrim.classList.remove("on");sheet.style.transform="";}}
+function closeSheet(keep){if(sheetCard&&sheetHome)sheetHome.appendChild(sheetCard);sheetCard=null;sheetHome=null;sortCards();syncCards();if(!keep){sheet.classList.remove("on");scrim.classList.remove("on");sheet.style.transform="";}}
 scrim.onclick=()=>closeSheet();
 document.querySelectorAll(".mrow").forEach(r=>r.onclick=()=>openProvider(r.dataset.provider));
 (function(){let y0=null,dy=0;const gz=$("grabZone");
