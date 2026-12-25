@@ -368,7 +368,7 @@ section{scroll-margin-top:16px}
 .pills::-webkit-scrollbar{display:none}
 .pillbtn{flex:none;height:44px;padding:0 18px;border-radius:9999px;background:var(--well);color:var(--ink);font-size:16px;font-weight:500;white-space:nowrap;transition:background .2s}
 .pillbtn.sel{background:#F2C97A;color:#111113;font-weight:600}
-.pills.wiggling .pillbtn{animation:wiggle .18s ease-in-out infinite alternate}
+.pills.wiggling .pillbtn:not([data-mode="Auto"]){animation:wiggle .18s ease-in-out infinite alternate}
 .pills.wiggling .pillbtn:nth-child(even){animation-delay:.09s}
 @keyframes wiggle{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
 .pillbtn.dragging{animation:none!important;position:relative;z-index:5;box-shadow:0 10px 24px #0003;opacity:.95}
@@ -382,7 +382,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.41</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.42</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -504,7 +504,7 @@ document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.
    if(!drag)return;
    drag.classList.remove("dragging");drag.style.transform="";
    wrap.classList.remove("wiggling");
-   const first=wrap.querySelector(".vendor");
+   const first=wrap.querySelector('.vendor:not([data-mode="Auto"])');
    if(first){$("ApiMode").value=first.dataset.mode;}
    drag=null;suppress=true;setTimeout(()=>suppress=false,350);
    updateStatus();
@@ -515,6 +515,7 @@ document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.
     $("ApiMode").value=b.dataset.mode;updateStatus();
   });
   b.addEventListener("touchstart",e=>{
+    if(b.dataset.mode==="Auto")return;
     const t=e.touches[0];startX=t.clientX;moved=false;
     timer=setTimeout(()=>{
       drag=b;dx=0;wrap.classList.add("wiggling");b.classList.add("dragging");
@@ -526,7 +527,7 @@ document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.
     if(!drag){if(Math.abs(t.clientX-startX)>10)clearTimeout(timer);return;}
     e.preventDefault();moved=true;dx=t.clientX-startX;
     drag.style.transform="translateX("+dx+"px) scale(1.06)";
-    const siblings=[...wrap.querySelectorAll(".vendor:not(.dragging)")];
+    const siblings=[...wrap.querySelectorAll('.vendor:not(.dragging):not([data-mode="Auto"])')];
     for(const sib of siblings){
       const r=sib.getBoundingClientRect(),c=r.left+r.width/2;
       if(t.clientX<c && drag.compareDocumentPosition(sib)&Node.DOCUMENT_POSITION_FOLLOWING){wrap.insertBefore(drag,sib);startX=t.clientX;drag.style.transform="scale(1.06)";break;}
