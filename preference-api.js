@@ -333,6 +333,12 @@ h1{font-size:34px;font-weight:700;line-height:1.15;margin:0}
   padding:10px 0 calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   transform:translateY(105%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
 .sheet.on{transform:none;visibility:visible;transition:transform .3s ease}
+.scrim{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.scrim.on{opacity:1;visibility:visible;transition:opacity .3s}
+.sheet{max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet .sheet-in{padding:0 16px}
+.grabzone{padding:2px 0 6px;touch-action:none;cursor:grab}
+.mrow{cursor:pointer}
 .grabber{width:36px;height:5px;border-radius:9999px;background:var(--ink3);margin:0 auto 14px}
 .sheet h2{font-size:17px;font-weight:600;margin:0 18px 6px}
 .sheet .sub{font-size:15px;color:var(--ink2);margin:0 18px 10px}
@@ -383,7 +389,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.43</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.44</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -393,21 +399,21 @@ section{scroll-margin-top:16px}
     <input id="ApiMode" type="hidden" value="Auto">
     
     <div class="label">Gemini（仅填密钥）</div>
-    <div class="panel">
+    <div class="panel" id="card-Gemini">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 Gemini</span><div class="s">自动使用 gemini-3.5-flash-lite（503 自动切 2.5）</div></span><label class="sw"><input id="UseGemini" type="checkbox"><span class="sl"></span></label></div>
       <div class="field"><label>API Key</label><div class="inwrap"><input id="GeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIzaSy..."><button class="eye" type="button" data-for="GeminiKey" aria-label="显示或隐藏"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div></div>
       
     </div>
     
     <div class="label">DeepSeek（仅填密钥）</div>
-    <div class="panel">
+    <div class="panel" id="card-DeepSeek">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 DeepSeek</span><div class="s">已内置官方地址与 deepseek-chat</div></span><label class="sw"><input id="UseDeepSeek" type="checkbox"><span class="sl"></span></label></div>
       <div class="field"><label>API Key</label><div class="inwrap"><input id="DeepSeekKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="DeepSeekKey" aria-label="显示或隐藏"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div></div>
       
     </div>
     
     <div class="label">OpenAI（仅填密钥）</div>
-    <div class="panel">
+    <div class="panel" id="card-OpenAI">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 OpenAI</span><div class="s">已内置官方地址与 gpt-4o-mini</div></span><label class="sw"><input id="UseOpenAI" type="checkbox"><span class="sl"></span></label></div>
       <div class="field"><label>API Key</label><div class="inwrap"><input id="OpenAIKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="OpenAIKey" aria-label="显示或隐藏"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div></div>
       
@@ -433,9 +439,9 @@ section{scroll-margin-top:16px}
     <p class="lede">各服务商使用的模型。</p>
     <div class="label">内置模型</div>
     <div class="panel">
-      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">Gemini</span><div class="s">gemini-3.5-flash-lite（503 自动切 2.5）</div></span></div>
-      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">DeepSeek</span><div class="s">deepseek-chat</div></span></div>
-      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">OpenAI</span><div class="s">gpt-4o-mini</div></span></div>
+      <div class="row tall mrow" data-provider="Gemini"><span class="ic">●</span><span class="tx"><span class="t">Gemini</span><div class="s">gemini-3.5-flash-lite（503 自动切 2.5）</div></span></div>
+      <div class="row tall mrow" data-provider="DeepSeek"><span class="ic">●</span><span class="tx"><span class="t">DeepSeek</span><div class="s">deepseek-chat</div></span></div>
+      <div class="row tall mrow" data-provider="OpenAI"><span class="ic">●</span><span class="tx"><span class="t">OpenAI</span><div class="s">gpt-4o-mini</div></span></div>
     </div>
     <div class="label">自定义中转站 1</div>
     <div class="panel"><div class="field"><label>模型名称</label><div class="inwrap"><input id="CustomModel" type="text" autocomplete="off" spellcheck="false" placeholder="如 ling-3.2-air，留空默认 gpt-4o-mini"></div></div></div>
@@ -457,6 +463,11 @@ section{scroll-margin-top:16px}
     </div>
   </section>
 </main>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="providerSheet" role="dialog" aria-label="服务商设置">
+  <div class="grabzone" id="grabZone"><div class="grabber"></div></div>
+  <div class="sheet-in"><div class="label" id="sheetTitle" style="margin-top:0"></div><div id="sheetBody"></div></div>
+</div>
 <nav class="tabwrap" aria-label="主导航">
   <div class="tabbar"><span class="tabpill" id="tabpill"></span>
     <button class="tab sel" data-view="settings">设置</button>
@@ -583,6 +594,17 @@ function switchView(name){
   window.scrollTo(0,0);
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+const sheet=$("providerSheet"),scrim=$("scrim");let sheetCard=null,sheetHome=null;
+function openProvider(name){const card=$("card-"+name);if(!card)return;closeSheet(true);sheetCard=card;sheetHome=card.parentNode;$("sheetTitle").textContent=name+"（仅填密钥）";$("sheetBody").appendChild(card);sheet.classList.add("on");scrim.classList.add("on");}
+function closeSheet(keep){if(sheetCard&&sheetHome)sheetHome.appendChild(sheetCard);sheetCard=null;sheetHome=null;if(!keep){sheet.classList.remove("on");scrim.classList.remove("on");sheet.style.transform="";}}
+scrim.onclick=()=>closeSheet();
+document.querySelectorAll(".mrow").forEach(r=>r.onclick=()=>openProvider(r.dataset.provider));
+(function(){let y0=null,dy=0;const gz=$("grabZone");
+ gz.addEventListener("touchstart",e=>{y0=e.touches[0].clientY;dy=0;sheet.style.transition="none";},{passive:true});
+ gz.addEventListener("touchmove",e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);sheet.style.transform="translateY("+dy+"px)";},{passive:true});
+ const end=()=>{sheet.style.transition="";if(dy>90)closeSheet();else sheet.style.transform="";y0=null;dy=0;};
+ gz.addEventListener("touchend",end);gz.addEventListener("touchcancel",end);
+})();
 fields.forEach(k=>{const el=$(k);if(el){el.addEventListener("change",updateStatus);el.addEventListener("input",updateStatus);}});
 $("saveBtn").onclick=save;$("testBtn").onclick=test;$("fabBtn").onclick=test;
 fill(state);
