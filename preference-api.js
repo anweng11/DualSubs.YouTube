@@ -201,42 +201,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>YouTube 字幕翻译 API</title>
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--text:#111;--muted:#6e6e73;--line:#e5e5ea;--accent:#007aff;--ok:#34c759;--field:#f2f2f7}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--muted:#98989d;--line:#2c2c2e;--accent:#0a84ff;--ok:#30d158;--field:#2c2c2e}}
+:root{--bg:#F6F6F4;--card:rgba(255,255,255,.72);--text:#111113;--muted:#6E6E73;--line:#DCDCD8;--accent:#B4791F;--glow:#F2C97A;--ok:#B4791F;--field:#ECECE9}
+@media(prefers-color-scheme:dark){:root{--bg:#0B0B0D;--card:rgba(44,44,48,.60);--text:#F5F5F7;--muted:#98989F;--line:#303034;--accent:#E9B45C;--glow:#F3CB84;--ok:#E9B45C;--field:#2A2A2E}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
+body{margin:0;color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;padding:20px 16px calc(92px + env(safe-area-inset-bottom));background:radial-gradient(420px 220px at 88% -40px,color-mix(in srgb,var(--glow) 45%,transparent),transparent 70%),linear-gradient(180deg,#DCE5EB 0,var(--bg) 300px)}
+@media(prefers-color-scheme:dark){body{background:radial-gradient(420px 220px at 88% -40px,color-mix(in srgb,var(--glow) 22%,transparent),transparent 70%),linear-gradient(180deg,#141A20 0,var(--bg) 300px)}}
 .wrap{max-width:620px;margin:0 auto}
-h1{font-size:22px;margin:6px 0 6px}
+h1{font-size:26px;font-weight:600;margin:6px 0 6px;letter-spacing:-.02em}
 .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;margin-bottom:16px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.sec{font-size:13px;color:var(--muted);margin:18px 0 6px 8px;text-transform:uppercase}
-.card{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:var(--card);backdrop-filter:blur(20px);box-shadow:inset 0 .5px 0 #fff,0 8px 24px #00000014;font-size:13px;margin-bottom:16px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.sec{font-size:13px;color:var(--muted);margin:20px 0 7px 8px}
+.card{background:var(--card);backdrop-filter:blur(24px);border-radius:26px;overflow:hidden;box-shadow:inset 0 .5px 0 #ffffffd9,0 12px 32px #00000012}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:.5px solid var(--line);min-height:54px}
 .row:last-child{border-bottom:0}
 .col{flex-direction:column;align-items:stretch;gap:8px}
 .lbl{font-weight:500}
 .hint{font-size:12px;color:var(--muted)}
-input[type=text],input[type=password],select{width:100%;padding:10px 12px;border:0;border-radius:10px;background:var(--field);color:var(--text);font:15px -apple-system,sans-serif;outline:none}
+input[type=text],input[type=password],select{width:100%;padding:11px 13px;border:0;border-radius:14px;background:var(--field);color:var(--text);font:15px -apple-system,sans-serif;outline:none}
 .keybox{display:flex;gap:8px;align-items:center}
-.eye{flex:none;padding:8px 10px;border:0;border-radius:10px;background:var(--field);color:var(--muted);font-size:13px}
+.eye{flex:none;padding:9px 12px;border:0;border-radius:999px;background:var(--field);color:var(--muted);font-size:13px}
 .sw{position:relative;width:51px;height:31px;flex:none}
 .sw input{opacity:0;width:0;height:0}
 .sl{position:absolute;inset:0;border-radius:31px;background:#78788055;transition:.2s}
 .sl:before{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:.2s}
 .sw input:checked+.sl{background:var(--ok)}
 .sw input:checked+.sl:before{transform:translateX(20px)}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.bar{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px;background:var(--card);backdrop-filter:blur(24px);border-radius:999px;box-shadow:inset 0 .5px 0 #ffffffd9,0 12px 32px #0000001f}
 .bar-in{max-width:620px;margin:0 auto;display:flex;gap:10px}
-.btn{flex:1;padding:13px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;font-weight:600}
+.btn{flex:1;padding:13px;border:0;border-radius:999px;background:var(--glow);color:#111113;font-size:16px;font-weight:600}
 .btn:active{opacity:.8}
-.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c1c1eee;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c1c1eee;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
 .toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🔑 YouTube 翻译 API <span style="font-size:13px;font-weight:500;color:var(--muted)">v1.6.32</span></h1>
+  <h1>🔑 YouTube 翻译 API <span style="font-size:13px;font-weight:500;color:var(--muted)">v1.6.33</span></h1>
   <p class="sub">模块其他配置均以 Surge 模块参数为准。这里只控制翻译 API：全部关闭时默认用 <b>Google 免费翻译</b>；打开哪家并填好密钥，就用哪家翻译。</p>
   <div class="badge"><span class="dot"></span><span id="status">检测中…</span></div>
 
