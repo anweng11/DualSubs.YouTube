@@ -9,6 +9,7 @@
   const STORE_KEY = "DualSubs";
   const DEFAULT_API = {
     ApiMode: "Auto",
+    VendorOrder: "Gemini,DeepSeek,OpenAI,Custom,Custom2,Google",
     UseGemini: false,
     GeminiKey: "",
     UseDeepSeek: false,
@@ -54,6 +55,18 @@
     return Object.assign({}, DEFAULT_API, isRecord(s) ? s : {});
   }
 
+  const ORDER_MODES = ["Gemini", "DeepSeek", "OpenAI", "Custom", "Custom2", "Google"];
+  function cleanOrder(v) {
+    const list = Array.isArray(v) ? v : String(v || "").split(",");
+    const out = [];
+    for (const m of list) {
+      const mode = String(m || "").trim();
+      if (ORDER_MODES.includes(mode) && !out.includes(mode)) out.push(mode);
+    }
+    for (const mode of ORDER_MODES) if (!out.includes(mode)) out.push(mode);
+    return out.join(",");
+  }
+
   function writeApiSettings(next) {
     const root = readRoot(STORE_KEY);
     if (!isRecord(root.API)) root.API = {};
@@ -74,6 +87,7 @@
       Custom2Url: String(next.Custom2Url || "").trim(),
       Custom2Model: String(next.Custom2Model || "").trim(),
       UseGoogle: next.UseGoogle === undefined ? true : Boolean(next.UseGoogle),
+      VendorOrder: cleanOrder(next.VendorOrder === undefined ? readApiSettings().VendorOrder : next.VendorOrder),
     };
     root.API.Settings = clean;
     writeRoot(STORE_KEY, root);
@@ -390,14 +404,14 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.7.4</span></h1>
+    <h1>翻译接口 <span class="ver">v1.7.6</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
     </div></div>
     <div class="label">服务商优先级</div>
     <div class="pills" id="vendorPanel"><button class="pillbtn vendor" type="button" data-mode="Auto">Auto</button><button class="pillbtn vendor" type="button" data-mode="Gemini">Gemini<span class="xbadge" aria-hidden="true">×</span></button><button class="pillbtn vendor" type="button" data-mode="DeepSeek">DeepSeek<span class="xbadge" aria-hidden="true">×</span></button><button class="pillbtn vendor" type="button" data-mode="OpenAI">OpenAI<span class="xbadge" aria-hidden="true">×</span></button><button class="pillbtn vendor" type="button" data-mode="Custom">中转1<span class="xbadge" aria-hidden="true">×</span></button><button class="pillbtn vendor" type="button" data-mode="Custom2">中转2<span class="xbadge" aria-hidden="true">×</span></button><button class="pillbtn vendor" type="button" data-mode="Google">Google<span class="xbadge" aria-hidden="true">×</span></button></div>
-    <input id="ApiMode" type="hidden" value="Auto">
+    <input id="ApiMode" type="hidden" value="Auto"><input id="VendorOrder" type="hidden" value="">
     
     <div class="label" id="label-Gemini">Gemini（仅填密钥）</div>
     <div class="panel" id="card-Gemini">
@@ -482,10 +496,12 @@ section{scroll-margin-top:16px}
 <script>
 const state = ${safeJson};
 const $ = id => document.getElementById(id);
-const fields = ["ApiMode","UseGemini","GeminiKey","UseDeepSeek","DeepSeekKey","UseOpenAI","OpenAIKey","UseCustom","CustomKey","CustomUrl","CustomModel","UseCustom2","Custom2Key","Custom2Url","Custom2Model","UseGoogle"];
+const fields = ["ApiMode","VendorOrder","UseGemini","GeminiKey","UseDeepSeek","DeepSeekKey","UseOpenAI","OpenAIKey","UseCustom","CustomKey","CustomUrl","CustomModel","UseCustom2","Custom2Key","Custom2Url","Custom2Model","UseGoogle"];
 function syncVendors(){document.querySelectorAll(".vendor").forEach(b=>{const on=b.dataset.mode===$("ApiMode").value;b.classList.toggle("sel",on);});}
-function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}syncVendors();updateStatus();}
-function readForm(){const d={};for(const k of fields){const el=$(k);if(!el)continue;d[k]=el.type==="checkbox"?el.checked:el.value.trim();}return d;}
+function currentOrder(){return [...document.querySelectorAll("#vendorPanel .vendor")].map(b=>b.dataset.mode).filter(m=>m!=="Auto").join(",");}
+function applyOrder(v){const wrap=$("vendorPanel");if(!wrap)return;const want=String(v||"").split(",").map(x=>x.trim()).filter(Boolean);const btns=[...wrap.querySelectorAll(".vendor")];const auto=btns.find(b=>b.dataset.mode==="Auto");if(auto)wrap.appendChild(auto);for(const m of want){const b=btns.find(x=>x.dataset.mode===m);if(b)wrap.appendChild(b);}for(const b of btns)if(b.parentNode===wrap&&b!==auto&&!want.includes(b.dataset.mode))wrap.appendChild(b);const vo=$("VendorOrder");if(vo)vo.value=currentOrder();}
+function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}applyOrder(d.VendorOrder);sortCards();syncVendors();updateStatus();}
+function readForm(){const vo=$("VendorOrder");if(vo)vo.value=currentOrder();const d={};for(const k of fields){const el=$(k);if(!el)continue;d[k]=el.type==="checkbox"?el.checked:el.value.trim();}return d;}
 function shortModel(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const base=m.split("/").pop();const x=base.match(/^([a-zA-Z]+)[-_ ]?[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(x&&/\d/.test(x[2]))return (names[x[1].toLowerCase()]||x[1])+"-"+x[2].toLowerCase();const y=base.match(/([a-zA-Z]+)[^a-zA-Z0-9]*[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(y)return (names[y[1].toLowerCase()]||y[1])+"-"+y[2].toLowerCase();const z=base.match(/^([a-zA-Z]+)/);return z?(names[z[1].toLowerCase()]||z[1]):base;}
 function modelName(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const base=m.split("/").pop();const z=base.match(/^([a-zA-Z]+)/);return z?(names[z[1].toLowerCase()]||z[1]):base;}
 const cardKeys=[["Gemini","GeminiKey"],["DeepSeek","DeepSeekKey"],["OpenAI","OpenAIKey"],["Custom","CustomKey"],["Custom2","Custom2Key"]];
@@ -493,17 +509,22 @@ function syncCards(){for(const [name,key] of cardKeys){const card=$("card-"+name
 function sortCards(){const bar=document.querySelector(".savebar");if(!bar)return;const order=[...document.querySelectorAll("#vendorPanel .vendor")].map(b=>b.dataset.mode).filter(m=>cardKeys.some(c=>c[0]===m));for(const name of order){const label=$("label-"+name),card=$("card-"+name);if(label)bar.parentNode.insertBefore(label,bar);if(card&&card.parentNode!==$("sheetBody"))bar.parentNode.insertBefore(card,bar);}}
 function updateStatus(){
   const d=readForm();const active=[];
-  if(d.UseGemini&&d.GeminiKey)active.push(shortModel("gemini-3.5-flash-lite"));
-  if(d.UseDeepSeek&&d.DeepSeekKey)active.push(shortModel("deepseek-chat"));
-  if(d.UseOpenAI&&d.OpenAIKey)active.push(shortModel("gpt-4o-mini"));
-  if(d.UseCustom&&d.CustomKey&&d.CustomUrl)active.push(shortModel(d.CustomModel||"gpt-4o-mini"));
-  if(d.UseCustom2&&d.Custom2Key&&d.Custom2Url)active.push(shortModel(d.Custom2Model||"gpt-4o-mini"));
+  const byMode={Gemini:()=>d.UseGemini&&d.GeminiKey?shortModel("gemini-3.5-flash-lite"):"",DeepSeek:()=>d.UseDeepSeek&&d.DeepSeekKey?shortModel("deepseek-chat"):"",OpenAI:()=>d.UseOpenAI&&d.OpenAIKey?shortModel("gpt-4o-mini"):"",Custom:()=>d.UseCustom&&d.CustomKey&&d.CustomUrl?shortModel(d.CustomModel||"gpt-4o-mini"):"",Custom2:()=>d.UseCustom2&&d.Custom2Key&&d.Custom2Url?shortModel(d.Custom2Model||"gpt-4o-mini"):""};
+  for(const m of currentOrder().split(",")){const f=byMode[m];const v=f?f():"";if(v)active.push(v);}
   $("status").textContent=(d.ApiMode==="Google"||!active.length)?"Google 默认翻译":active.join(" → ")+(d.UseGoogle?"（失败兜底 Google）":"");
   syncVendors();syncCards();
 }
 let toastTimer;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2200);}
 function test(){updateStatus();toast($("status").textContent);}
+async function autoSaveOrder(){
+  try{
+    const res=await fetch("/api/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({VendorOrder:currentOrder()})});
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const d=await res.json();const vo=$("VendorOrder");if(vo&&d.VendorOrder)vo.value=d.VendorOrder;
+    toast("排序已保存");
+  }catch(e){toast("排序保存失败："+e.message);}
+}
 async function save(){
   const btn=$("saveBtn");btn.disabled=true;btn.textContent="保存中…";
   try{
@@ -524,7 +545,8 @@ document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.
  function commitFirst(){
    const first=wrap.querySelector('.vendor:not([data-mode="Auto"])');
    if(first)$("ApiMode").value=first.dataset.mode;
-   sortCards();updateStatus();
+   const vo=$("VendorOrder");if(vo)vo.value=currentOrder();
+   sortCards();updateStatus();autoSaveOrder();
  }
  function endDrag(){
    if(!drag)return;
@@ -621,6 +643,16 @@ fill(state);
     const path = url.replace(/^http:\/\/ytapi\.panel/i, "").split("?")[0] || "/";
     if (path === "/api/state") {
       return replyJson(200, readApiSettings());
+    }
+    if (path === "/api/order" && req.method === "POST") {
+      try {
+        const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : {};
+        const cur = readApiSettings();
+        cur.VendorOrder = body.VendorOrder;
+        return replyJson(200, writeApiSettings(cur));
+      } catch (e) {
+        return replyJson(400, { error: e.message });
+      }
     }
     if (path === "/api/save" && req.method === "POST") {
       try {
