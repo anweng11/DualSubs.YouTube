@@ -361,7 +361,7 @@ h1{font-size:34px;font-weight:700;line-height:1.15;margin:0}
 .sw input:checked+.sl:before{transform:translateX(20px)}
 select{width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;padding:6px 0;outline:none}
 section{scroll-margin-top:16px}
-.ver{font-size:13px;color:var(--ink2);font-weight:500}
+.ver{display:inline-block;font-size:14px;color:var(--ink2);font-weight:500;vertical-align:middle;margin-left:6px;letter-spacing:0}
 
 /* Priority segmented pills */
 .pills{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -376,7 +376,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.38</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.39</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
