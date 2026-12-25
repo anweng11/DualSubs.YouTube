@@ -390,7 +390,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.7.3</span></h1>
+    <h1>翻译接口 <span class="ver">v1.7.4</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -487,8 +487,9 @@ function syncVendors(){document.querySelectorAll(".vendor").forEach(b=>{const on
 function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}syncVendors();updateStatus();}
 function readForm(){const d={};for(const k of fields){const el=$(k);if(!el)continue;d[k]=el.type==="checkbox"?el.checked:el.value.trim();}return d;}
 function shortModel(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const base=m.split("/").pop();const x=base.match(/^([a-zA-Z]+)[-_ ]?[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(x&&/\d/.test(x[2]))return (names[x[1].toLowerCase()]||x[1])+"-"+x[2].toLowerCase();const y=base.match(/([a-zA-Z]+)[^a-zA-Z0-9]*[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(y)return (names[y[1].toLowerCase()]||y[1])+"-"+y[2].toLowerCase();const z=base.match(/^([a-zA-Z]+)/);return z?(names[z[1].toLowerCase()]||z[1]):base;}
+function modelName(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const base=m.split("/").pop();const z=base.match(/^([a-zA-Z]+)/);return z?(names[z[1].toLowerCase()]||z[1]):base;}
 const cardKeys=[["Gemini","GeminiKey"],["DeepSeek","DeepSeekKey"],["OpenAI","OpenAIKey"],["Custom","CustomKey"],["Custom2","Custom2Key"]];
-function syncCards(){for(const [name,key] of cardKeys){const card=$("card-"+name),label=$("label-"+name);if(!card)continue;if(label&&(name==="Custom"||name==="Custom2")){const mf=$(name+"Model");const mv=mf?mf.value.trim():"";label.textContent=mv?mv:(name==="Custom"?"自定义中转站 1":"自定义中转站 2");const ttl=$("title-"+name);if(ttl)ttl.textContent="启用 "+(mv?mv:(name==="Custom"?"自定义中转站 1":"自定义中转站 2"));}const has=Boolean($(key)&&$(key).value.trim());if(label)label.style.display=has?"":"none";if(card.parentNode===$("sheetBody"))card.style.display="";else if(!has&&card.contains(document.activeElement))card.style.display="";else card.style.display=has?"":"none";}}
+function syncCards(){for(const [name,key] of cardKeys){const card=$("card-"+name),label=$("label-"+name);if(!card)continue;if(label&&(name==="Custom"||name==="Custom2")){const mf=$(name+"Model");const mv=mf?mf.value.trim():"";label.textContent=mv?modelName(mv):(name==="Custom"?"自定义中转站 1":"自定义中转站 2");const ttl=$("title-"+name);if(ttl)ttl.textContent="启用 "+(mv?mv:(name==="Custom"?"自定义中转站 1":"自定义中转站 2"));}const has=Boolean($(key)&&$(key).value.trim());if(label)label.style.display=has?"":"none";if(card.parentNode===$("sheetBody"))card.style.display="";else if(!has&&card.contains(document.activeElement))card.style.display="";else card.style.display=has?"":"none";}}
 function sortCards(){const bar=document.querySelector(".savebar");if(!bar)return;const order=[...document.querySelectorAll("#vendorPanel .vendor")].map(b=>b.dataset.mode).filter(m=>cardKeys.some(c=>c[0]===m));for(const name of order){const label=$("label-"+name),card=$("card-"+name);if(label)bar.parentNode.insertBefore(label,bar);if(card&&card.parentNode!==$("sheetBody"))bar.parentNode.insertBefore(card,bar);}}
 function updateStatus(){
   const d=readForm();const active=[];
