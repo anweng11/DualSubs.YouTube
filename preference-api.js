@@ -404,7 +404,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.7.7</span></h1>
+    <h1>翻译接口 <span class="ver">v1.7.8</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -500,7 +500,7 @@ const fields = ["ApiMode","VendorOrder","UseGemini","GeminiKey","UseDeepSeek","D
 function syncVendors(){document.querySelectorAll(".vendor").forEach(b=>{const on=b.dataset.mode===$("ApiMode").value;b.classList.toggle("sel",on);});}
 function currentOrder(){return [...document.querySelectorAll("#vendorPanel .vendor")].map(b=>b.dataset.mode).filter(m=>m!=="Auto").join(",");}
 function applyOrder(v){const wrap=$("vendorPanel");if(!wrap)return;const want=[...new Set(String(v||"").split(",").map(x=>x.trim()).filter(Boolean))];const btns=[...wrap.querySelectorAll(".vendor")];const auto=btns.find(b=>b.dataset.mode==="Auto");if(auto)wrap.appendChild(auto);for(const m of want){const b=btns.find(x=>x.dataset.mode===m);if(b)wrap.appendChild(b);}for(const b of btns)if(b.parentNode===wrap&&b!==auto&&!want.includes(b.dataset.mode))wrap.appendChild(b);const vo=$("VendorOrder");if(vo)vo.value=currentOrder();}
-function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}applyOrder((d.ApiMode&&d.ApiMode!=="Auto"?d.ApiMode+",":"")+(d.VendorOrder||""));sortCards();syncVendors();updateStatus();}
+function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}applyOrder(d.VendorOrder);sortCards();syncVendors();updateStatus();}
 function readForm(){const vo=$("VendorOrder");if(vo)vo.value=currentOrder();const d={};for(const k of fields){const el=$(k);if(!el)continue;d[k]=el.type==="checkbox"?el.checked:el.value.trim();}return d;}
 function shortModel(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const base=m.split("/").pop();const x=base.match(/^([a-zA-Z]+)[-_ ]?[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(x&&/\d/.test(x[2]))return (names[x[1].toLowerCase()]||x[1])+"-"+x[2].toLowerCase();const y=base.match(/([a-zA-Z]+)[^a-zA-Z0-9]*[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(y)return (names[y[1].toLowerCase()]||y[1])+"-"+y[2].toLowerCase();const z=base.match(/^([a-zA-Z]+)/);return z?(names[z[1].toLowerCase()]||z[1]):base;}
 function modelName(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const base=m.split("/").pop();const z=base.match(/^([a-zA-Z]+)/);return z?(names[z[1].toLowerCase()]||z[1]):base;}
@@ -586,7 +586,6 @@ document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.
   b.addEventListener("click",e=>{
     if(suppress||editing){e.preventDefault();return;}
     $("ApiMode").value=b.dataset.mode;
-    if(b.dataset.mode!=="Auto"){const auto=wrap.querySelector('[data-mode="Auto"]');wrap.insertBefore(b,auto?auto.nextSibling:wrap.firstChild);}
     const vo=$("VendorOrder");if(vo)vo.value=currentOrder();
     sortCards();updateStatus();autoSaveOrder(b.dataset.mode==="Auto"?"已切 Auto 并保存":"已设为优先并保存");
   });
