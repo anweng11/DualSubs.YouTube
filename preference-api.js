@@ -369,8 +369,8 @@ section{scroll-margin-top:16px}
     <div class="pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>ytapi.panel</div>
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
-  <section id="settings">
-    <h1>翻译接口 <span class="ver">v1.6.34</span></h1>
+  <section class="view on" id="view-settings">
+    <h1>翻译接口 <span class="ver">v1.6.35</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -404,38 +404,51 @@ section{scroll-margin-top:16px}
     <div class="panel">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 自定义中转站 1</span><div class="s">支持 /v1/chat/completions 与 /v1/responses</div></span><label class="sw"><input id="UseCustom" type="checkbox"><span class="sl"></span></label></div>
       <div class="field"><label>API Key</label><div class="inwrap"><input id="CustomKey" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 1 密钥 sk-..."><button class="eye" type="button" data-for="CustomKey" aria-label="显示或隐藏">👁</button></div></div>
-      <div class="field"><label>接口地址</label><div class="inwrap"><input id="CustomUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://xxx.com/v1 或 .../v1/responses"></div></div><div class="field"><label>模型名称</label><div class="inwrap"><input id="CustomModel" type="text" autocomplete="off" spellcheck="false" placeholder="如 ling-3.2-air，留空默认 gpt-4o-mini"></div></div>
+      <div class="field"><label>接口地址</label><div class="inwrap"><input id="CustomUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://xxx.com/v1 或 .../v1/responses"></div></div>
     </div>
     
     <div class="label">自定义中转站 2</div>
     <div class="panel">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 自定义中转站 2</span><div class="s">可独立存另一套模型或中转站</div></span><label class="sw"><input id="UseCustom2" type="checkbox"><span class="sl"></span></label></div>
       <div class="field"><label>API Key</label><div class="inwrap"><input id="Custom2Key" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 2 密钥 sk-..."><button class="eye" type="button" data-for="Custom2Key" aria-label="显示或隐藏">👁</button></div></div>
-      <div class="field"><label>接口地址</label><div class="inwrap"><input id="Custom2Url" type="text" autocomplete="off" spellcheck="false" placeholder="https://xxx.com/v1 或 .../v1/responses"></div></div><div class="field"><label>模型名称</label><div class="inwrap"><input id="Custom2Model" type="text" autocomplete="off" spellcheck="false" placeholder="如 deepseek-flash，留空默认 gpt-4o-mini"></div></div>
+      <div class="field"><label>接口地址</label><div class="inwrap"><input id="Custom2Url" type="text" autocomplete="off" spellcheck="false" placeholder="https://xxx.com/v1 或 .../v1/responses"></div></div>
     </div>
+  <div class="savebar"><button class="primary" id="saveBtn" type="button">保存</button><p class="savenote" id="saveNote">保存到 Surge，立即生效</p></div>
   </section>
-  <section id="models">
+  <section class="view" id="view-models">
+    <h1>模型</h1>
+    <p class="lede">各服务商使用的模型。</p>
+    <div class="label">内置模型</div>
+    <div class="panel">
+      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">Gemini</span><div class="s">gemini-3.5-flash-lite（503 自动切 2.5）</div></span></div>
+      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">DeepSeek</span><div class="s">deepseek-chat</div></span></div>
+      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">OpenAI</span><div class="s">gpt-4o-mini</div></span></div>
+    </div>
+    <div class="label">自定义中转站 1</div>
+    <div class="panel"><div class="field"><label>模型名称</label><div class="inwrap"><input id="CustomModel" type="text" autocomplete="off" spellcheck="false" placeholder="如 ling-3.2-air，留空默认 gpt-4o-mini"></div></div></div>
+    <div class="label">自定义中转站 2</div>
+    <div class="panel"><div class="field"><label>模型名称</label><div class="inwrap"><input id="Custom2Model" type="text" autocomplete="off" spellcheck="false" placeholder="如 deepseek-flash，留空默认 gpt-4o-mini"></div></div></div>
     <div class="label">优先级与兜底</div>
     <div class="panel">
       <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">API 失败时 Google 兜底</span><div class="s">避免 503 或超时导致 YouTube 报错</div></span><label class="sw"><input id="UseGoogle" type="checkbox"><span class="sl"></span></label></div>
     </div>
     <p class="hint">全部关闭时默认用 <b>Google 免费翻译</b>；打开哪家并填好密钥，就用哪家翻译。</p>
   </section>
-  <section id="guide">
-    <div class="label">说明</div>
+  <section class="view" id="view-guide">
+    <h1>说明</h1>
+    <div class="label">使用步骤</div>
     <div class="panel steps">
       <div class="step"><span class="n">1</span><span><span class="t">选服务商</span><div class="s">Google 免费且无需密钥；其余服务商需要自己的 API Key。</div></span></div>
       <div class="step"><span class="n">2</span><span><span class="t">填密钥、选模型</span><div class="s">密钥只保存在本机。Custom 还需要填接口地址和模型名称。</div></span></div>
       <div class="step"><span class="n">3</span><span><span class="t">保存后打开视频</span><div class="s">回到 YouTube 播放带字幕的视频，双语字幕会自动出现。</div></span></div>
     </div>
   </section>
-  <div class="savebar"><button class="primary" id="saveBtn" type="button">保存</button><p class="savenote" id="saveNote">保存到 Surge，立即生效</p></div>
 </main>
 <nav class="tabwrap" aria-label="主导航">
   <div class="tabbar"><span class="tabpill" id="tabpill"></span>
-    <button class="tab sel" data-target="settings">设置</button>
-    <button class="tab" data-target="models">模型</button>
-    <button class="tab" data-target="guide">说明</button>
+    <button class="tab sel" data-view="settings">设置</button>
+    <button class="tab" data-view="models">模型</button>
+    <button class="tab" data-view="guide">说明</button>
   </div>
   <button class="fab" id="fabBtn" aria-label="测试连接">⚡️</button>
 </nav>
@@ -471,11 +484,12 @@ async function save(){
 }
 document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.for);i.type=i.type==="password"?"text":"password";});
 document.querySelectorAll(".vendor").forEach(b=>b.onclick=()=>{$("ApiMode").value=b.dataset.mode;updateStatus();});
-document.querySelectorAll(".tab").forEach((b,i)=>b.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
-  $("tabpill").style.transform="translateX("+(i*86)+"px)";
-  document.getElementById(b.dataset.target).scrollIntoView({behavior:"smooth"});
-});
+function switchView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+name));
+  document.querySelectorAll(".tab").forEach((x,i)=>{const on=x.dataset.view===name;x.classList.toggle("sel",on);if(on)$("tabpill").style.transform="translateX("+(i*86)+"px)";});
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 fields.forEach(k=>{const el=$(k);if(el){el.addEventListener("change",updateStatus);el.addEventListener("input",updateStatus);}});
 $("saveBtn").onclick=save;$("testBtn").onclick=test;$("fabBtn").onclick=test;
 fill(state);
