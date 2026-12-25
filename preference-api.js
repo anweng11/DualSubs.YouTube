@@ -389,7 +389,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.48</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.49</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -603,6 +603,7 @@ function openProvider(name){const card=$("card-"+name);if(!card)return;closeShee
 function closeSheet(keep){if(sheetCard&&sheetHome)sheetHome.appendChild(sheetCard);sheetCard=null;sheetHome=null;sortCards();syncCards();if(!keep){sheet.classList.remove("on");scrim.classList.remove("on");sheet.style.transform="";}}
 scrim.onclick=()=>closeSheet();
 document.querySelectorAll(".mrow").forEach(r=>r.onclick=()=>openProvider(r.dataset.provider));
+for(const [name] of cardKeys){const card=$("card-"+name);if(card){card.style.cursor="pointer";card.addEventListener("click",e=>{if(card.parentNode===$("sheetBody"))return;if(e.target.closest("input,button,label,.eye,.sw"))return;openProvider(name);});}}
 fields.forEach(k=>{const el=$(k);if(el){el.addEventListener("change",updateStatus);el.addEventListener("input",updateStatus);}});
 document.addEventListener("focusout",()=>setTimeout(syncCards,0));
 $("saveBtn").onclick=save;$("testBtn").onclick=test;$("fabBtn").onclick=test;
