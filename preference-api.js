@@ -376,7 +376,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.37</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.38</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -466,13 +466,14 @@ const fields = ["ApiMode","UseGemini","GeminiKey","UseDeepSeek","DeepSeekKey","U
 function syncVendors(){document.querySelectorAll(".vendor").forEach(b=>{const on=b.dataset.mode===$("ApiMode").value;b.classList.toggle("sel",on);if(on&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});});}
 function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}syncVendors();updateStatus();}
 function readForm(){const d={};for(const k of fields){const el=$(k);if(!el)continue;d[k]=el.type==="checkbox"?el.checked:el.value.trim();}return d;}
+function shortModel(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const x=m.match(/^([a-zA-Z]+)-v?(\d+(?:\.\d+)?[a-z]?)/);if(x)return (names[x[1].toLowerCase()]||x[1])+"-"+x[2];const y=m.match(/^([a-zA-Z]+)/);return y?(names[y[1].toLowerCase()]||y[1]):m;}
 function updateStatus(){
   const d=readForm();const active=[];
-  if(d.UseGemini&&d.GeminiKey)active.push("Gemini");
-  if(d.UseDeepSeek&&d.DeepSeekKey)active.push("DeepSeek");
-  if(d.UseOpenAI&&d.OpenAIKey)active.push("OpenAI");
-  if(d.UseCustom&&d.CustomKey&&d.CustomUrl)active.push("中转1("+(d.CustomModel||"gpt-4o-mini")+")");
-  if(d.UseCustom2&&d.Custom2Key&&d.Custom2Url)active.push("中转2("+(d.Custom2Model||"gpt-4o-mini")+")");
+  if(d.UseGemini&&d.GeminiKey)active.push(shortModel("gemini-3.5-flash-lite"));
+  if(d.UseDeepSeek&&d.DeepSeekKey)active.push(shortModel("deepseek-chat"));
+  if(d.UseOpenAI&&d.OpenAIKey)active.push(shortModel("gpt-4o-mini"));
+  if(d.UseCustom&&d.CustomKey&&d.CustomUrl)active.push(shortModel(d.CustomModel||"gpt-4o-mini"));
+  if(d.UseCustom2&&d.Custom2Key&&d.Custom2Url)active.push(shortModel(d.Custom2Model||"gpt-4o-mini"));
   $("status").textContent=(d.ApiMode==="Google"||!active.length)?"Google 默认翻译":active.join(" → ")+(d.UseGoogle?"（失败兜底 Google）":"");
   syncVendors();
 }
