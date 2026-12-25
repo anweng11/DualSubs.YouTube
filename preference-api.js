@@ -362,6 +362,12 @@ h1{font-size:34px;font-weight:700;line-height:1.15;margin:0}
 select{width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;padding:6px 0;outline:none}
 section{scroll-margin-top:16px}
 .ver{font-size:13px;color:var(--ink2);font-weight:500}
+
+/* Priority segmented pills */
+.pills{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pills::-webkit-scrollbar{display:none}
+.pillbtn{flex:none;height:44px;padding:0 18px;border-radius:9999px;background:var(--well);color:var(--ink);font-size:16px;font-weight:500;white-space:nowrap;transition:background .2s}
+.pillbtn.sel{background:#F2C97A;color:#111113;font-weight:600}
 </style></head>
 <body><div class="atmosphere"></div>
 <main id="top">
@@ -370,13 +376,13 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.35</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.36</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
     </div></div>
     <div class="label">服务商优先级</div>
-    <div class="panel" id="vendorPanel"><button class="row vendor" type="button" data-mode="Auto"><span class="ic">●</span><span class="tx"><span class="t">自动</span><div class="s">Gemini → DeepSeek → OpenAI → 中转 1 → 中转 2</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="Gemini"><span class="ic">●</span><span class="tx"><span class="t">Gemini</span><div class="s">优先 Gemini</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="DeepSeek"><span class="ic">●</span><span class="tx"><span class="t">DeepSeek</span><div class="s">优先 DeepSeek</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="OpenAI"><span class="ic">●</span><span class="tx"><span class="t">OpenAI</span><div class="s">优先 OpenAI</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="Custom"><span class="ic">●</span><span class="tx"><span class="t">自定义中转站 1</span><div class="s">优先中转 1</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="Custom2"><span class="ic">●</span><span class="tx"><span class="t">自定义中转站 2</span><div class="s">优先中转 2</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="Google"><span class="ic">●</span><span class="tx"><span class="t">Google</span><div class="s">强制仅用 Google 免费翻译</div></span><span class="check">✓</span></button></div>
+    <div class="pills" id="vendorPanel"><button class="pillbtn vendor" type="button" data-mode="Auto">Auto</button><button class="pillbtn vendor" type="button" data-mode="Gemini">Gemini</button><button class="pillbtn vendor" type="button" data-mode="DeepSeek">DeepSeek</button><button class="pillbtn vendor" type="button" data-mode="OpenAI">OpenAI</button><button class="pillbtn vendor" type="button" data-mode="Custom">中转1</button><button class="pillbtn vendor" type="button" data-mode="Custom2">中转2</button><button class="pillbtn vendor" type="button" data-mode="Google">Google</button></div>
     <input id="ApiMode" type="hidden" value="Auto">
     
     <div class="label">Gemini（仅填密钥）</div>
@@ -457,7 +463,7 @@ section{scroll-margin-top:16px}
 const state = ${safeJson};
 const $ = id => document.getElementById(id);
 const fields = ["ApiMode","UseGemini","GeminiKey","UseDeepSeek","DeepSeekKey","UseOpenAI","OpenAIKey","UseCustom","CustomKey","CustomUrl","CustomModel","UseCustom2","Custom2Key","Custom2Url","Custom2Model","UseGoogle"];
-function syncVendors(){document.querySelectorAll(".vendor").forEach(b=>b.classList.toggle("sel",b.dataset.mode===$("ApiMode").value));}
+function syncVendors(){document.querySelectorAll(".vendor").forEach(b=>{const on=b.dataset.mode===$("ApiMode").value;b.classList.toggle("sel",on);if(on&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});});}
 function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}syncVendors();updateStatus();}
 function readForm(){const d={};for(const k of fields){const el=$(k);if(!el)continue;d[k]=el.type==="checkbox"?el.checked:el.value.trim();}return d;}
 function updateStatus(){
