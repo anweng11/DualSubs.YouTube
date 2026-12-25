@@ -363,16 +363,17 @@ select{width:100%;border:0;background:none;color:var(--ink);font:inherit;font-si
 section{scroll-margin-top:16px}
 .ver{display:inline-block;font-size:14px;color:var(--ink2);font-weight:500;vertical-align:middle;margin-left:6px;letter-spacing:0}
 
-/* Priority segmented pills */
-.pills{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.pills::-webkit-scrollbar{display:none}
-.pillbtn{flex:none;height:44px;padding:0 18px;border-radius:9999px;background:var(--well);color:var(--ink);font-size:16px;font-weight:500;white-space:nowrap;transition:background .2s}
+/* Priority pills: wrap + iOS jiggle edit mode */
+.pills{display:flex;flex-wrap:wrap;gap:12px 8px;padding:10px 2px 8px}
+.pillbtn{position:relative;flex:none;height:44px;padding:0 18px;border-radius:9999px;background:var(--well);color:var(--ink);font-size:16px;font-weight:500;white-space:nowrap;transition:background .2s;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pillbtn.sel{background:#F2C97A;color:#111113;font-weight:600}
-.pills.wiggling .pillbtn:not([data-mode="Auto"]){animation:wiggle .18s ease-in-out infinite alternate}
-.pills.wiggling .pillbtn:nth-child(even){animation-delay:.09s}
-@keyframes wiggle{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
-.pillbtn.dragging{animation:none!important;position:relative;z-index:5;box-shadow:0 10px 24px #0003;opacity:.95}
-.pillbtn{touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pillbtn .xbadge{position:absolute;top:-7px;right:-5px;width:21px;height:21px;border-radius:50%;background:#8E8E93;color:#fff;font-size:14px;line-height:20px;text-align:center;font-weight:600;box-shadow:0 1px 4px #0004;opacity:0;transform:scale(.5);pointer-events:none;transition:opacity .15s,transform .15s;z-index:6}
+.pills.wiggling .pillbtn:not([data-mode="Auto"]) .xbadge{opacity:1;transform:scale(1);pointer-events:auto}
+.pills.wiggling .pillbtn:not([data-mode="Auto"]){animation:wiggle .16s ease-in-out infinite alternate;touch-action:none}
+.pills.wiggling .pillbtn:nth-child(even):not([data-mode="Auto"]){animation-delay:.08s}
+@keyframes wiggle{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+.pillbtn.flipping{animation:none!important}
+.pillbtn.dragging{animation:none!important;z-index:9;box-shadow:0 12px 26px #0004;opacity:.96}
 
 </style></head>
 <body><div class="atmosphere"></div>
@@ -382,13 +383,13 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.42</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.43</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
     </div></div>
     <div class="label">服务商优先级</div>
-    <div class="pills" id="vendorPanel"><button class="pillbtn vendor" type="button" data-mode="Auto">Auto</button><button class="pillbtn vendor" type="button" data-mode="Gemini">Gemini</button><button class="pillbtn vendor" type="button" data-mode="DeepSeek">DeepSeek</button><button class="pillbtn vendor" type="button" data-mode="OpenAI">OpenAI</button><button class="pillbtn vendor" type="button" data-mode="Custom">中转1</button><button class="pillbtn vendor" type="button" data-mode="Custom2">中转2</button><button class="pillbtn vendor" type="button" data-mode="Google">Google</button></div>
+    <div class="pills" id="vendorPanel"><button class="pillbtn vendor" type="button" data-mode="Auto">Auto</button><button class="pillbtn vendor" type="button" data-mode="Gemini">Gemini<span class="xbadge" aria-hidden="true">×</span></button><button class="pillbtn vendor" type="button" data-mode="DeepSeek">DeepSeek<span class="xbadge" aria-hidden="true">×</span></button><button class="pillbtn vendor" type="button" data-mode="OpenAI">OpenAI<span class="xbadge" aria-hidden="true">×</span></button><button class="pillbtn vendor" type="button" data-mode="Custom">中转1<span class="xbadge" aria-hidden="true">×</span></button><button class="pillbtn vendor" type="button" data-mode="Custom2">中转2<span class="xbadge" aria-hidden="true">×</span></button><button class="pillbtn vendor" type="button" data-mode="Google">Google<span class="xbadge" aria-hidden="true">×</span></button></div>
     <input id="ApiMode" type="hidden" value="Auto">
     
     <div class="label">Gemini（仅填密钥）</div>
@@ -469,7 +470,7 @@ section{scroll-margin-top:16px}
 const state = ${safeJson};
 const $ = id => document.getElementById(id);
 const fields = ["ApiMode","UseGemini","GeminiKey","UseDeepSeek","DeepSeekKey","UseOpenAI","OpenAIKey","UseCustom","CustomKey","CustomUrl","CustomModel","UseCustom2","Custom2Key","Custom2Url","Custom2Model","UseGoogle"];
-function syncVendors(){document.querySelectorAll(".vendor").forEach(b=>{const on=b.dataset.mode===$("ApiMode").value;b.classList.toggle("sel",on);if(on&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});});}
+function syncVendors(){document.querySelectorAll(".vendor").forEach(b=>{const on=b.dataset.mode===$("ApiMode").value;b.classList.toggle("sel",on);});}
 function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}syncVendors();updateStatus();}
 function readForm(){const d={};for(const k of fields){const el=$(k);if(!el)continue;d[k]=el.type==="checkbox"?el.checked:el.value.trim();}return d;}
 function shortModel(m){m=String(m||"").trim();if(!m)return"";const names={deepseek:"DeepSeek",gemini:"Gemini",gpt:"GPT",ling:"ling",openai:"OpenAI",claude:"Claude",qwen:"Qwen",glm:"GLM"};const base=m.split("/").pop();const x=base.match(/^([a-zA-Z]+)[-_ ]?[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(x&&/\d/.test(x[2]))return (names[x[1].toLowerCase()]||x[1])+"-"+x[2].toLowerCase();const y=base.match(/([a-zA-Z]+)[^a-zA-Z0-9]*[vV]?(\d+(?:\.\d+)?[a-zA-Z]?)/);if(y)return (names[y[1].toLowerCase()]||y[1])+"-"+y[2].toLowerCase();const z=base.match(/^([a-zA-Z]+)/);return z?(names[z[1].toLowerCase()]||z[1]):base;}
@@ -499,43 +500,80 @@ const EYE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.for);const show=i.type==="password";i.type=show?"text":"password";b.innerHTML=show?EYESLASH:EYE;});
 
 (function(){
- const wrap=$("vendorPanel");let timer=null,drag=null,startX=0,dx=0,moved=false,suppress=false;
+ const wrap=$("vendorPanel");
+ let timer=null,drag=null,editing=false,suppress=false,moved=false;
+ let sx=0,sy=0,dx=0,dy=0;
+ function setEditing(on){editing=on;wrap.classList.toggle("wiggling",on);}
+ function commitFirst(){
+   const first=wrap.querySelector('.vendor:not([data-mode="Auto"])');
+   if(first)$("ApiMode").value=first.dataset.mode;
+   updateStatus();
+ }
  function endDrag(){
    if(!drag)return;
    drag.classList.remove("dragging");drag.style.transform="";
-   wrap.classList.remove("wiggling");
-   const first=wrap.querySelector('.vendor:not([data-mode="Auto"])');
-   if(first){$("ApiMode").value=first.dataset.mode;}
    drag=null;suppress=true;setTimeout(()=>suppress=false,350);
-   updateStatus();
+   if(moved)commitFirst();
+ }
+ function flip(mutate){
+   const items=[...wrap.querySelectorAll(".vendor:not(.dragging)")];
+   const before=new Map(items.map(el=>[el,el.getBoundingClientRect()]));
+   mutate();
+   items.forEach(el=>{
+     const b=before.get(el),a=el.getBoundingClientRect();
+     const fx=b.left-a.left,fy=b.top-a.top;
+     if(fx||fy){el.classList.add("flipping");el.style.transition="none";el.style.transform="translate("+fx+"px,"+fy+"px)";
+       requestAnimationFrame(()=>{el.style.transition="transform .22s ease";el.style.transform="";
+         setTimeout(()=>{el.style.transition="";el.classList.remove("flipping");},240);});}
+   });
+ }
+ function maybeReorder(x,y){
+   const sibs=[...wrap.querySelectorAll('.vendor:not(.dragging):not([data-mode="Auto"])')];
+   for(const sib of sibs){
+     const r=sib.getBoundingClientRect();
+     if(x<r.left||x>r.right||y<r.top||y>r.bottom)continue;
+     const after=(y>r.top+r.height/2)||(Math.abs(y-(r.top+r.height/2))<r.height/2&&x>r.left+r.width/2);
+     const ref=after?sib.nextSibling:sib;
+     if(ref===drag||ref===drag.nextSibling)return;
+     flip(()=>wrap.insertBefore(drag,ref));
+     sx=x-dx;sy=y-dy;
+     return;
+   }
  }
  wrap.querySelectorAll(".vendor").forEach(b=>{
+  const badge=b.querySelector(".xbadge");
+  if(badge){badge.addEventListener("touchstart",e=>{e.stopPropagation();},{passive:true});
+    badge.addEventListener("click",e=>{e.stopPropagation();e.preventDefault();suppress=true;setTimeout(()=>suppress=false,350);setEditing(false);});}
   b.addEventListener("click",e=>{
-    if(suppress){e.preventDefault();return;}
+    if(suppress||editing){e.preventDefault();return;}
     $("ApiMode").value=b.dataset.mode;updateStatus();
   });
   b.addEventListener("touchstart",e=>{
     if(b.dataset.mode==="Auto")return;
-    const t=e.touches[0];startX=t.clientX;moved=false;
+    if(e.target.classList.contains("xbadge"))return;
+    const t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;dy=0;moved=false;
+    if(editing){drag=b;b.classList.add("dragging");return;}
     timer=setTimeout(()=>{
-      drag=b;dx=0;wrap.classList.add("wiggling");b.classList.add("dragging");
+      setEditing(true);drag=b;b.classList.add("dragging");
       if(navigator.vibrate)navigator.vibrate(10);
     },450);
   },{passive:true});
   b.addEventListener("touchmove",e=>{
     const t=e.touches[0];
-    if(!drag){if(Math.abs(t.clientX-startX)>10)clearTimeout(timer);return;}
-    e.preventDefault();moved=true;dx=t.clientX-startX;
-    drag.style.transform="translateX("+dx+"px) scale(1.06)";
-    const siblings=[...wrap.querySelectorAll('.vendor:not(.dragging):not([data-mode="Auto"])')];
-    for(const sib of siblings){
-      const r=sib.getBoundingClientRect(),c=r.left+r.width/2;
-      if(t.clientX<c && drag.compareDocumentPosition(sib)&Node.DOCUMENT_POSITION_FOLLOWING){wrap.insertBefore(drag,sib);startX=t.clientX;drag.style.transform="scale(1.06)";break;}
-      if(t.clientX>c && drag.compareDocumentPosition(sib)&Node.DOCUMENT_POSITION_PRECEDING){wrap.insertBefore(sib,drag);startX=t.clientX;drag.style.transform="scale(1.06)";break;}
-    }
+    if(!drag){if(Math.hypot(t.clientX-sx,t.clientY-sy)>10)clearTimeout(timer);return;}
+    e.preventDefault();moved=true;dx=t.clientX-sx;dy=t.clientY-sy;
+    drag.style.transform="translate("+dx+"px,"+dy+"px) scale(1.07)";
+    maybeReorder(t.clientX,t.clientY);
   },{passive:false});
-  b.addEventListener("touchend",()=>{clearTimeout(timer);if(drag)endDrag();});
-  b.addEventListener("touchcancel",()=>{clearTimeout(timer);if(drag)endDrag();});
+  const done=()=>{clearTimeout(timer);if(drag)endDrag();};
+  b.addEventListener("touchend",done);
+  b.addEventListener("touchcancel",done);
+ });
+ document.addEventListener("touchstart",e=>{
+   if(editing&&!wrap.contains(e.target))setEditing(false);
+ },{passive:true});
+ document.addEventListener("click",e=>{
+   if(editing&&!wrap.contains(e.target))setEditing(false);
  });
 })();
 
