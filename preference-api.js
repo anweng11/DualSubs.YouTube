@@ -368,6 +368,12 @@ section{scroll-margin-top:16px}
 .pills::-webkit-scrollbar{display:none}
 .pillbtn{flex:none;height:44px;padding:0 18px;border-radius:9999px;background:var(--well);color:var(--ink);font-size:16px;font-weight:500;white-space:nowrap;transition:background .2s}
 .pillbtn.sel{background:#F2C97A;color:#111113;font-weight:600}
+.pills.wiggling .pillbtn{animation:wiggle .18s ease-in-out infinite alternate}
+.pills.wiggling .pillbtn:nth-child(even){animation-delay:.09s}
+@keyframes wiggle{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.pillbtn.dragging{animation:none!important;position:relative;z-index:5;box-shadow:0 10px 24px #0003;opacity:.95}
+.pillbtn{touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
 </style></head>
 <body><div class="atmosphere"></div>
 <main id="top">
@@ -376,7 +382,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.40</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.41</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -491,7 +497,47 @@ async function save(){
 }
 const EYE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>',EYESLASH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3.3 3.7M6.6 7.3A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2"/></svg>';
 document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.for);const show=i.type==="password";i.type=show?"text":"password";b.innerHTML=show?EYESLASH:EYE;});
-document.querySelectorAll(".vendor").forEach(b=>b.onclick=()=>{$("ApiMode").value=b.dataset.mode;updateStatus();});
+
+(function(){
+ const wrap=$("vendorPanel");let timer=null,drag=null,startX=0,dx=0,moved=false,suppress=false;
+ function endDrag(){
+   if(!drag)return;
+   drag.classList.remove("dragging");drag.style.transform="";
+   wrap.classList.remove("wiggling");
+   const first=wrap.querySelector(".vendor");
+   if(first){$("ApiMode").value=first.dataset.mode;}
+   drag=null;suppress=true;setTimeout(()=>suppress=false,350);
+   updateStatus();
+ }
+ wrap.querySelectorAll(".vendor").forEach(b=>{
+  b.addEventListener("click",e=>{
+    if(suppress){e.preventDefault();return;}
+    $("ApiMode").value=b.dataset.mode;updateStatus();
+  });
+  b.addEventListener("touchstart",e=>{
+    const t=e.touches[0];startX=t.clientX;moved=false;
+    timer=setTimeout(()=>{
+      drag=b;dx=0;wrap.classList.add("wiggling");b.classList.add("dragging");
+      if(navigator.vibrate)navigator.vibrate(10);
+    },450);
+  },{passive:true});
+  b.addEventListener("touchmove",e=>{
+    const t=e.touches[0];
+    if(!drag){if(Math.abs(t.clientX-startX)>10)clearTimeout(timer);return;}
+    e.preventDefault();moved=true;dx=t.clientX-startX;
+    drag.style.transform="translateX("+dx+"px) scale(1.06)";
+    const siblings=[...wrap.querySelectorAll(".vendor:not(.dragging)")];
+    for(const sib of siblings){
+      const r=sib.getBoundingClientRect(),c=r.left+r.width/2;
+      if(t.clientX<c && drag.compareDocumentPosition(sib)&Node.DOCUMENT_POSITION_FOLLOWING){wrap.insertBefore(drag,sib);startX=t.clientX;drag.style.transform="scale(1.06)";break;}
+      if(t.clientX>c && drag.compareDocumentPosition(sib)&Node.DOCUMENT_POSITION_PRECEDING){wrap.insertBefore(sib,drag);startX=t.clientX;drag.style.transform="scale(1.06)";break;}
+    }
+  },{passive:false});
+  b.addEventListener("touchend",()=>{clearTimeout(timer);if(drag)endDrag();});
+  b.addEventListener("touchcancel",()=>{clearTimeout(timer);if(drag)endDrag();});
+ });
+})();
+
 function switchView(name){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+name));
   document.querySelectorAll(".tab").forEach((x,i)=>{const on=x.dataset.view===name;x.classList.toggle("sel",on);if(on)$("tabpill").style.transform="translateX("+(i*86)+"px)";});
