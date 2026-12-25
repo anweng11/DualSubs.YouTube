@@ -193,180 +193,293 @@
   }
 
   function renderPanelHtml(initial) {
-    const safeJson = JSON.stringify(initial).replace(/</g, "\\u003c");
+    const safeJson = JSON.stringify(initial).replace(/</g, "\u003c");
     return `<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
+<html lang="zh-Hans"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>YouTube 字幕翻译 API</title>
+<meta name="color-scheme" content="light dark"><title>ytapi.panel</title>
 <style>
-:root{--bg:#F6F6F4;--card:rgba(255,255,255,.72);--text:#111113;--muted:#6E6E73;--line:#DCDCD8;--accent:#B4791F;--glow:#F2C97A;--ok:#B4791F;--field:#ECECE9}
-@media(prefers-color-scheme:dark){:root{--bg:#0B0B0D;--card:rgba(44,44,48,.60);--text:#F5F5F7;--muted:#98989F;--line:#303034;--accent:#E9B45C;--glow:#F3CB84;--ok:#E9B45C;--field:#2A2A2E}}
+:root{
+  --canvas:#F6F6F4; --well:#ECECE9; --hairline:#DCDCD8;
+  --ink:#111113; --ink2:#6E6E73; --ink3:#B4B4B9;
+  --tint:#B4791F; --glow:#F2C97A; --mist:#DCE5EB;
+  --glass:rgba(255,255,255,.72); --glass-clear:rgba(255,255,255,.50);
+  --rim:rgba(255,255,255,.8); --shadow:0 10px 30px rgba(17,17,19,.07);
+  --seg-sel:#FFFFFF; --mist-a:rgba(220,229,235,.9); --glow-a:rgba(242,201,122,.34);
+  --error:#C2452D; --success:#3F7D58;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --canvas:#0B0B0D; --well:#2A2A2E; --hairline:#303034;
+    --ink:#F5F5F7; --ink2:#98989F; --ink3:#4A4A50;
+    --tint:#E9B45C; --glow:#F3CB84; --mist:#141A20;
+    --glass:rgba(44,44,48,.60); --glass-clear:rgba(44,44,48,.40);
+    --rim:rgba(255,255,255,.18); --shadow:none;
+    --seg-sel:#3A3A3E; --mist-a:rgba(20,26,32,.9); --glow-a:rgba(243,203,132,.17);
+  }
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;padding:20px 16px calc(92px + env(safe-area-inset-bottom));background:radial-gradient(420px 220px at 88% -40px,color-mix(in srgb,var(--glow) 45%,transparent),transparent 70%),linear-gradient(180deg,#DCE5EB 0,var(--bg) 300px)}
-@media(prefers-color-scheme:dark){body{background:radial-gradient(420px 220px at 88% -40px,color-mix(in srgb,var(--glow) 22%,transparent),transparent 70%),linear-gradient(180deg,#141A20 0,var(--bg) 300px)}}
-.wrap{max-width:620px;margin:0 auto}
-h1{font-size:26px;font-weight:600;margin:6px 0 6px;letter-spacing:-.02em}
-.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:var(--card);backdrop-filter:blur(20px);box-shadow:inset 0 .5px 0 #fff,0 8px 24px #00000014;font-size:13px;margin-bottom:16px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.sec{font-size:13px;color:var(--muted);margin:20px 0 7px 8px}
-.card{background:var(--card);backdrop-filter:blur(24px);border-radius:26px;overflow:hidden;box-shadow:inset 0 .5px 0 #ffffffd9,0 12px 32px #00000012}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:.5px solid var(--line);min-height:54px}
-.row:last-child{border-bottom:0}
-.col{flex-direction:column;align-items:stretch;gap:8px}
-.lbl{font-weight:500}
-.hint{font-size:12px;color:var(--muted)}
-input[type=text],input[type=password],select{width:100%;padding:11px 13px;border:0;border-radius:14px;background:var(--field);color:var(--text);font:15px -apple-system,sans-serif;outline:none}
-.keybox{display:flex;gap:8px;align-items:center}
-.eye{flex:none;padding:9px 12px;border:0;border-radius:999px;background:var(--field);color:var(--muted);font-size:13px}
-.sw{position:relative;width:51px;height:31px;flex:none}
-.sw input{opacity:0;width:0;height:0}
-.sl{position:absolute;inset:0;border-radius:31px;background:#78788055;transition:.2s}
-.sl:before{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:.2s}
-.sw input:checked+.sl{background:var(--ok)}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--canvas);color:var(--ink);
+  font-family:-apple-system,"SF Pro Text","PingFang SC",system-ui,sans-serif;
+  font-size:17px;line-height:1.4;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+/* Quiet atmosphere: mist over top 330px + one amber glow top-right */
+.atmosphere{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(250px 250px at 92% 85px, var(--glow-a), rgba(242,201,122,0) 100%),
+    linear-gradient(to bottom, var(--mist-a), rgba(220,229,235,0) 330px);
+}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:14px 16px 132px}
+@media(min-width:700px){main{padding-top:28px}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:active{opacity:.7;transform:scale(.97)}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px;border-radius:8px}
+svg{display:block;flex:none}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.pill{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px;border-radius:9999px;
+  background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:.5px solid var(--rim);box-shadow:var(--shadow);font-size:16px;font-weight:600}
+.pill svg{color:var(--tint)}
+.circle{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:.5px solid var(--rim);box-shadow:var(--shadow);color:var(--ink)}
+
+h1{font-size:34px;font-weight:700;line-height:1.15;margin:0}
+.lede{font-size:15px;color:var(--ink2);margin:6px 0 0}
+.view{display:none}
+.view.on{display:block;animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}html{scroll-behavior:auto}}
+
+.label{font-size:15px;font-weight:600;color:var(--ink2);margin:22px 0 8px 18px}
+.panel{background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:.5px solid var(--rim);border-radius:26px;box-shadow:var(--shadow);padding:4px 0;overflow:hidden}
+.panel.pad{padding:18px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 18px;text-align:left;position:relative}
+.row.tall{min-height:66px}
+.row + .row::before,.field + .field::before,.row + .field::before,.field + .row::before{
+  content:"";position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--hairline)}
+.field[hidden] + .field::before,.field[hidden] + .row::before{display:none}
+.row .ic{width:30px;display:grid;place-items:center;color:var(--ink2)}
+.row .tx{flex:1;min-width:0}
+.row .t{font-size:17px}
+.row .s{font-size:15px;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .v{font-size:17px;color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .chev{color:var(--ink3)}
+.row .check{color:var(--tint);visibility:hidden}
+.row.sel .t{font-weight:600}
+.row.sel .s{color:var(--tint)}
+.row.sel .ic{color:var(--tint)}
+.row.sel .check{visibility:visible}
+
+/* Enable single-row panel */
+.enable{margin-top:20px;border-radius:24px;min-height:72px}
+.enable .ic{color:var(--tint)}
+.enable .t{font-weight:600}
+.switch{width:51px;height:31px;border-radius:9999px;background:var(--well);position:relative;flex:none;transition:background .25s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .25s}
+.switch[aria-checked="true"]{background:var(--tint)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+
+/* Fields */
+.field{position:relative;padding:12px 18px 14px 60px}
+.field label{display:block;font-size:15px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.field .inwrap{display:flex;align-items:center;gap:8px}
+.field input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;padding:6px 0;caret-color:var(--tint)}
+.field input::placeholder{color:var(--ink3)}
+.field input:focus{outline:none}
+.field input:disabled{color:var(--ink3)}
+.eye{width:36px;height:36px;display:grid;place-items:center;color:var(--ink2);border-radius:50%}
+.hint{font-size:15px;color:var(--ink2);margin:8px 18px 0}
+.hint b{font-weight:600;color:var(--ink)}
+
+/* Primary */
+.savebar{margin-top:26px}
+.primary{width:100%;height:50px;border-radius:9999px;background:var(--glow);color:#111113;
+  font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;
+  border:.5px solid var(--rim);box-shadow:var(--shadow)}
+.primary:disabled{background:var(--well);color:var(--ink3);box-shadow:none;cursor:default}
+.primary:disabled:active{opacity:1;transform:none}
+.savenote{text-align:center;font-size:15px;color:var(--ink2);margin:10px 0 0;min-height:21px}
+.savenote.ok{color:var(--success);font-weight:600}
+
+/* Floating capsule tab bar + detached circle */
+.tabwrap{position:fixed;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:10px;padding:0 20px;
+  bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.tabbar{position:relative;display:flex;height:62px;border-radius:9999px;padding:4px;
+  background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:.5px solid var(--rim);box-shadow:var(--shadow)}
+.tab{position:relative;z-index:1;width:86px;border-radius:9999px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;color:var(--ink)}
+.tab.sel{color:var(--tint)}
+.tabpill{position:absolute;top:4px;bottom:4px;width:86px;border-radius:9999px;background:var(--well);
+  transition:transform .25s ease}
+.fab{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:var(--ink);
+  background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:.5px solid var(--rim);box-shadow:var(--shadow)}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;z-index:10;background:rgba(17,17,19,.28);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;max-width:560px;margin:0 auto;
+  background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:.5px solid var(--rim);border-radius:28px 28px 0 0;box-shadow:var(--shadow);
+  padding:10px 0 calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateY(105%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
+.sheet.on{transform:none;visibility:visible;transition:transform .3s ease}
+.grabber{width:36px;height:5px;border-radius:9999px;background:var(--ink3);margin:0 auto 14px}
+.sheet h2{font-size:17px;font-weight:600;margin:0 18px 6px}
+.sheet .sub{font-size:15px;color:var(--ink2);margin:0 18px 10px}
+
+/* Models / guide views */
+.mnote{font-size:15px;color:var(--ink2);margin:10px 18px 0}
+.steps{counter-reset:step}
+.step{display:flex;gap:12px;padding:14px 18px;position:relative}
+.step + .step::before{content:"";position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--hairline)}
+.step .n{width:30px;text-align:center;font-size:17px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.step .t{font-weight:600}
+.step .s{font-size:15px;color:var(--ink2);margin-top:2px}
+.toast{position:fixed;left:50%;z-index:12;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:9999px;
+  background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:.5px solid var(--rim);box-shadow:var(--shadow);font-size:15px;font-weight:600;transition:.3s;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{color:var(--tint)}
+
+.sw{position:relative;width:51px;height:31px;flex:none;display:inline-block}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sl{position:absolute;inset:0;border-radius:9999px;background:var(--well);transition:.25s}
+.sl:before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .25s}
+.sw input:checked+.sl{background:var(--tint)}
 .sw input:checked+.sl:before{transform:translateX(20px)}
-.bar{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px;background:var(--card);backdrop-filter:blur(24px);border-radius:999px;box-shadow:inset 0 .5px 0 #ffffffd9,0 12px 32px #0000001f}
-.bar-in{max-width:620px;margin:0 auto;display:flex;gap:10px}
-.btn{flex:1;padding:13px;border:0;border-radius:999px;background:var(--glow);color:#111113;font-size:16px;font-weight:600}
-.btn:active{opacity:.8}
-.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c1c1eee;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
-.toast.show{opacity:1}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1>🔑 YouTube 翻译 API <span style="font-size:13px;font-weight:500;color:var(--muted)">v1.6.33</span></h1>
-  <p class="sub">模块其他配置均以 Surge 模块参数为准。这里只控制翻译 API：全部关闭时默认用 <b>Google 免费翻译</b>；打开哪家并填好密钥，就用哪家翻译。</p>
-  <div class="badge"><span class="dot"></span><span id="status">检测中…</span></div>
-
-  <div class="sec">Gemini（仅填密钥）</div>
-  <div class="card">
-    <div class="row"><div><div class="lbl">启用 Gemini</div><div class="hint">自动使用 gemini-3.5-flash-lite（503 自动切 2.5）</div></div><label class="sw"><input id="UseGemini" type="checkbox"><span class="sl"></span></label></div>
-    <div class="row col"><div class="keybox"><input id="GeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIzaSy..."><button class="eye" type="button" data-for="GeminiKey">显示</button></div></div>
+select{width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;padding:6px 0;outline:none}
+section{scroll-margin-top:16px}
+.ver{font-size:13px;color:var(--ink2);font-weight:500}
+</style></head>
+<body><div class="atmosphere"></div>
+<main id="top">
+  <div class="toolbar">
+    <div class="pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>ytapi.panel</div>
+    <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
-
-  <div class="sec">DeepSeek（仅填密钥）</div>
-  <div class="card">
-    <div class="row"><div><div class="lbl">启用 DeepSeek</div><div class="hint">已内置官方地址与 deepseek-chat</div></div><label class="sw"><input id="UseDeepSeek" type="checkbox"><span class="sl"></span></label></div>
-    <div class="row col"><div class="keybox"><input id="DeepSeekKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="DeepSeekKey">显示</button></div></div>
-  </div>
-
-  <div class="sec">OpenAI（仅填密钥）</div>
-  <div class="card">
-    <div class="row"><div><div class="lbl">启用 OpenAI</div><div class="hint">已内置官方地址与 gpt-4o-mini</div></div><label class="sw"><input id="UseOpenAI" type="checkbox"><span class="sl"></span></label></div>
-    <div class="row col"><div class="keybox"><input id="OpenAIKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="OpenAIKey">显示</button></div></div>
-  </div>
-
-  <div class="sec">自定义中转站 1（Codex / OpenCode / MaaS）</div>
-  <div class="card">
-    <div class="row"><div><div class="lbl">启用自定义中转站 1</div><div class="hint">支持 /v1/chat/completions 与 /v1/responses</div></div><label class="sw"><input id="UseCustom" type="checkbox"><span class="sl"></span></label></div>
-    <div class="row col"><div class="keybox"><input id="CustomKey" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 1 密钥 sk-..."><button class="eye" type="button" data-for="CustomKey">显示</button></div></div>
-    <div class="row col"><input id="CustomUrl" type="text" autocomplete="off" spellcheck="false" placeholder="接口地址：https://xxx.com/v1 或 .../v1/responses"></div>
-    <div class="row col"><input id="CustomModel" type="text" autocomplete="off" spellcheck="false" placeholder="模型名（如 ling-3.2-air，留空默认 gpt-4o-mini）"></div>
-  </div>
-
-  <div class="sec">自定义中转站 2（第二个模型 / 中转）</div>
-  <div class="card">
-    <div class="row"><div><div class="lbl">启用自定义中转站 2</div><div class="hint">可独立存另一套模型或中转站，随时一键开关</div></div><label class="sw"><input id="UseCustom2" type="checkbox"><span class="sl"></span></label></div>
-    <div class="row col"><div class="keybox"><input id="Custom2Key" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 2 密钥 sk-..."><button class="eye" type="button" data-for="Custom2Key">显示</button></div></div>
-    <div class="row col"><input id="Custom2Url" type="text" autocomplete="off" spellcheck="false" placeholder="接口地址：https://xxx.com/v1 或 .../v1/responses"></div>
-    <div class="row col"><input id="Custom2Model" type="text" autocomplete="off" spellcheck="false" placeholder="模型名（如 deepseek-flash，留空默认 gpt-4o-mini）"></div>
-  </div>
-
-  <div class="sec">优先级与兜底</div>
-  <div class="card">
-    <div class="row col">
-      <div class="lbl">同时开启多个 API 时的优先顺序</div>
-      <select id="ApiMode">
-        <option value="Auto">自动（Gemini → DeepSeek → OpenAI → 中转 1 → 中转 2）</option>
-        <option value="Gemini">优先 Gemini</option>
-        <option value="DeepSeek">优先 DeepSeek</option>
-        <option value="OpenAI">优先 OpenAI</option>
-        <option value="Custom">优先自定义中转站 1</option>
-        <option value="Custom2">优先自定义中转站 2</option>
-        <option value="Google">强制仅用 Google 免费翻译</option>
-      </select>
+  <section id="settings">
+    <h1>翻译接口 <span class="ver">v1.6.34</span></h1>
+    <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
+    <div class="panel enable"><div class="row tall" style="min-height:72px">
+      <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
+    </div></div>
+    <div class="label">服务商优先级</div>
+    <div class="panel" id="vendorPanel"><button class="row vendor" type="button" data-mode="Auto"><span class="ic">●</span><span class="tx"><span class="t">自动</span><div class="s">Gemini → DeepSeek → OpenAI → 中转 1 → 中转 2</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="Gemini"><span class="ic">●</span><span class="tx"><span class="t">Gemini</span><div class="s">优先 Gemini</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="DeepSeek"><span class="ic">●</span><span class="tx"><span class="t">DeepSeek</span><div class="s">优先 DeepSeek</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="OpenAI"><span class="ic">●</span><span class="tx"><span class="t">OpenAI</span><div class="s">优先 OpenAI</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="Custom"><span class="ic">●</span><span class="tx"><span class="t">自定义中转站 1</span><div class="s">优先中转 1</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="Custom2"><span class="ic">●</span><span class="tx"><span class="t">自定义中转站 2</span><div class="s">优先中转 2</div></span><span class="check">✓</span></button><button class="row vendor" type="button" data-mode="Google"><span class="ic">●</span><span class="tx"><span class="t">Google</span><div class="s">强制仅用 Google 免费翻译</div></span><span class="check">✓</span></button></div>
+    <input id="ApiMode" type="hidden" value="Auto">
+    
+    <div class="label">Gemini（仅填密钥）</div>
+    <div class="panel">
+      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 Gemini</span><div class="s">自动使用 gemini-3.5-flash-lite（503 自动切 2.5）</div></span><label class="sw"><input id="UseGemini" type="checkbox"><span class="sl"></span></label></div>
+      <div class="field"><label>API Key</label><div class="inwrap"><input id="GeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIzaSy..."><button class="eye" type="button" data-for="GeminiKey" aria-label="显示或隐藏">👁</button></div></div>
+      
     </div>
-    <div class="row"><div><div class="lbl">API 失败时 Google 兜底</div><div class="hint">避免 503 或超时导致 YouTube 报错</div></div><label class="sw"><input id="UseGoogle" type="checkbox"><span class="sl"></span></label></div>
+    
+    <div class="label">DeepSeek（仅填密钥）</div>
+    <div class="panel">
+      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 DeepSeek</span><div class="s">已内置官方地址与 deepseek-chat</div></span><label class="sw"><input id="UseDeepSeek" type="checkbox"><span class="sl"></span></label></div>
+      <div class="field"><label>API Key</label><div class="inwrap"><input id="DeepSeekKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="DeepSeekKey" aria-label="显示或隐藏">👁</button></div></div>
+      
+    </div>
+    
+    <div class="label">OpenAI（仅填密钥）</div>
+    <div class="panel">
+      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 OpenAI</span><div class="s">已内置官方地址与 gpt-4o-mini</div></span><label class="sw"><input id="UseOpenAI" type="checkbox"><span class="sl"></span></label></div>
+      <div class="field"><label>API Key</label><div class="inwrap"><input id="OpenAIKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="eye" type="button" data-for="OpenAIKey" aria-label="显示或隐藏">👁</button></div></div>
+      
+    </div>
+    
+    <div class="label">自定义中转站 1</div>
+    <div class="panel">
+      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 自定义中转站 1</span><div class="s">支持 /v1/chat/completions 与 /v1/responses</div></span><label class="sw"><input id="UseCustom" type="checkbox"><span class="sl"></span></label></div>
+      <div class="field"><label>API Key</label><div class="inwrap"><input id="CustomKey" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 1 密钥 sk-..."><button class="eye" type="button" data-for="CustomKey" aria-label="显示或隐藏">👁</button></div></div>
+      <div class="field"><label>接口地址</label><div class="inwrap"><input id="CustomUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://xxx.com/v1 或 .../v1/responses"></div></div><div class="field"><label>模型名称</label><div class="inwrap"><input id="CustomModel" type="text" autocomplete="off" spellcheck="false" placeholder="如 ling-3.2-air，留空默认 gpt-4o-mini"></div></div>
+    </div>
+    
+    <div class="label">自定义中转站 2</div>
+    <div class="panel">
+      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">启用 自定义中转站 2</span><div class="s">可独立存另一套模型或中转站</div></span><label class="sw"><input id="UseCustom2" type="checkbox"><span class="sl"></span></label></div>
+      <div class="field"><label>API Key</label><div class="inwrap"><input id="Custom2Key" type="password" autocomplete="off" spellcheck="false" placeholder="中转站 2 密钥 sk-..."><button class="eye" type="button" data-for="Custom2Key" aria-label="显示或隐藏">👁</button></div></div>
+      <div class="field"><label>接口地址</label><div class="inwrap"><input id="Custom2Url" type="text" autocomplete="off" spellcheck="false" placeholder="https://xxx.com/v1 或 .../v1/responses"></div></div><div class="field"><label>模型名称</label><div class="inwrap"><input id="Custom2Model" type="text" autocomplete="off" spellcheck="false" placeholder="如 deepseek-flash，留空默认 gpt-4o-mini"></div></div>
+    </div>
+  </section>
+  <section id="models">
+    <div class="label">优先级与兜底</div>
+    <div class="panel">
+      <div class="row tall"><span class="ic">●</span><span class="tx"><span class="t">API 失败时 Google 兜底</span><div class="s">避免 503 或超时导致 YouTube 报错</div></span><label class="sw"><input id="UseGoogle" type="checkbox"><span class="sl"></span></label></div>
+    </div>
+    <p class="hint">全部关闭时默认用 <b>Google 免费翻译</b>；打开哪家并填好密钥，就用哪家翻译。</p>
+  </section>
+  <section id="guide">
+    <div class="label">说明</div>
+    <div class="panel steps">
+      <div class="step"><span class="n">1</span><span><span class="t">选服务商</span><div class="s">Google 免费且无需密钥；其余服务商需要自己的 API Key。</div></span></div>
+      <div class="step"><span class="n">2</span><span><span class="t">填密钥、选模型</span><div class="s">密钥只保存在本机。Custom 还需要填接口地址和模型名称。</div></span></div>
+      <div class="step"><span class="n">3</span><span><span class="t">保存后打开视频</span><div class="s">回到 YouTube 播放带字幕的视频，双语字幕会自动出现。</div></span></div>
+    </div>
+  </section>
+  <div class="savebar"><button class="primary" id="saveBtn" type="button">保存</button><p class="savenote" id="saveNote">保存到 Surge，立即生效</p></div>
+</main>
+<nav class="tabwrap" aria-label="主导航">
+  <div class="tabbar"><span class="tabpill" id="tabpill"></span>
+    <button class="tab sel" data-target="settings">设置</button>
+    <button class="tab" data-target="models">模型</button>
+    <button class="tab" data-target="guide">说明</button>
   </div>
-</div>
-
-<div class="bar"><div class="bar-in"><button id="saveBtn" class="btn" type="button">保存配置</button></div></div>
-<div id="toast" class="toast"></div>
-
+  <button class="fab" id="fabBtn" aria-label="测试连接">⚡️</button>
+</nav>
+<div id="toast" class="toast" role="status"></div>
 <script>
 const state = ${safeJson};
 const $ = id => document.getElementById(id);
 const fields = ["ApiMode","UseGemini","GeminiKey","UseDeepSeek","DeepSeekKey","UseOpenAI","OpenAIKey","UseCustom","CustomKey","CustomUrl","CustomModel","UseCustom2","Custom2Key","Custom2Url","Custom2Model","UseGoogle"];
-
-function fill(d){
-  for(const k of fields){
-    const el=$(k); if(!el)continue;
-    if(el.type==="checkbox") el.checked=Boolean(d[k]);
-    else el.value=d[k]??"";
-  }
-  updateStatus();
-}
-
-function readForm(){
-  const d={};
-  for(const k of fields){
-    const el=$(k); if(!el)continue;
-    d[k]=el.type==="checkbox"?el.checked:el.value.trim();
-  }
-  return d;
-}
-
+function syncVendors(){document.querySelectorAll(".vendor").forEach(b=>b.classList.toggle("sel",b.dataset.mode===$("ApiMode").value));}
+function fill(d){for(const k of fields){const el=$(k);if(!el)continue;if(el.type==="checkbox")el.checked=Boolean(d[k]);else el.value=d[k]??"";}syncVendors();updateStatus();}
+function readForm(){const d={};for(const k of fields){const el=$(k);if(!el)continue;d[k]=el.type==="checkbox"?el.checked:el.value.trim();}return d;}
 function updateStatus(){
-  const d=readForm();
-  const active=[];
-  if(d.UseGemini&&d.GeminiKey) active.push("Gemini");
-  if(d.UseDeepSeek&&d.DeepSeekKey) active.push("DeepSeek");
-  if(d.UseOpenAI&&d.OpenAIKey) active.push("OpenAI");
-  if(d.UseCustom&&d.CustomKey&&d.CustomUrl) active.push("中转1("+(d.CustomModel||"gpt-4o-mini")+")");
-  if(d.UseCustom2&&d.Custom2Key&&d.Custom2Url) active.push("中转2("+(d.Custom2Model||"gpt-4o-mini")+")");
-  if(d.ApiMode==="Google"||!active.length){
-    $("status").textContent="当前生效：Google 默认翻译";
-  }else{
-    $("status").textContent="当前生效："+active.join(" → ")+(d.UseGoogle?"（失败兜底 Google）":"");
-  }
+  const d=readForm();const active=[];
+  if(d.UseGemini&&d.GeminiKey)active.push("Gemini");
+  if(d.UseDeepSeek&&d.DeepSeekKey)active.push("DeepSeek");
+  if(d.UseOpenAI&&d.OpenAIKey)active.push("OpenAI");
+  if(d.UseCustom&&d.CustomKey&&d.CustomUrl)active.push("中转1("+(d.CustomModel||"gpt-4o-mini")+")");
+  if(d.UseCustom2&&d.Custom2Key&&d.Custom2Url)active.push("中转2("+(d.Custom2Model||"gpt-4o-mini")+")");
+  $("status").textContent=(d.ApiMode==="Google"||!active.length)?"Google 默认翻译":active.join(" → ")+(d.UseGoogle?"（失败兜底 Google）":"");
+  syncVendors();
 }
-
 let toastTimer;
-function toast(msg){
-  const t=$("toast"); t.textContent=msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
-}
-
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2200);}
+function test(){updateStatus();toast($("status").textContent);}
 async function save(){
-  const btn=$("saveBtn"); btn.disabled=true; btn.textContent="保存中…";
+  const btn=$("saveBtn");btn.disabled=true;btn.textContent="保存中…";
   try{
     const res=await fetch("/api/save",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(readForm())});
-    if(!res.ok) throw new Error("HTTP "+res.status);
-    const saved=await res.json();
-    fill(saved);
-    toast("已保存到 Surge，立即生效");
-  }catch(e){
-    toast("保存失败："+e.message);
-  }finally{
-    btn.disabled=false; btn.textContent="保存配置";
-  }
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    fill(await res.json());toast("已保存到 Surge，立即生效");
+  }catch(e){toast("保存失败："+e.message);}
+  finally{btn.disabled=false;btn.textContent="保存";}
 }
-
-document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{
-  const inp=$(b.dataset.for);
-  const show=inp.type==="password";
-  inp.type=show?"text":"password";
-  b.textContent=show?"隐藏":"显示";
+document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{const i=$(b.dataset.for);i.type=i.type==="password"?"text":"password";});
+document.querySelectorAll(".vendor").forEach(b=>b.onclick=()=>{$("ApiMode").value=b.dataset.mode;updateStatus();});
+document.querySelectorAll(".tab").forEach((b,i)=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
+  $("tabpill").style.transform="translateX("+(i*86)+"px)";
+  document.getElementById(b.dataset.target).scrollIntoView({behavior:"smooth"});
 });
-fields.forEach(k=>{const el=$(k);if(el)el.addEventListener("change",updateStatus);if(el)el.addEventListener("input",updateStatus);});
-$("saveBtn").onclick=save;
+fields.forEach(k=>{const el=$(k);if(el){el.addEventListener("change",updateStatus);el.addEventListener("input",updateStatus);}});
+$("saveBtn").onclick=save;$("testBtn").onclick=test;$("fabBtn").onclick=test;
 fill(state);
-</script>
-</body>
-</html>`;
+</script></body></html>`;
   }
 
   const req = globalThis.$request || {};
