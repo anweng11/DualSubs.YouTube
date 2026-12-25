@@ -328,15 +328,14 @@ h1{font-size:34px;font-weight:700;line-height:1.15;margin:0}
 .scrim{position:fixed;inset:0;z-index:10;background:rgba(17,17,19,.28);opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:16px;right:16px;top:50%;z-index:11;max-width:528px;margin:0 auto;
-  background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
-  border:.5px solid var(--rim);border-radius:28px;box-shadow:var(--shadow);
-  padding:18px 0;
+  background:none;border:0;border-radius:28px;box-shadow:none;
+  padding:0;
   transform:translateY(-50%) scale(.96);opacity:0;visibility:hidden;transition:transform .25s ease,opacity .25s ease,visibility 0s .25s}
 .sheet.on{transform:translateY(-50%) scale(1);opacity:1;visibility:visible;transition:transform .25s ease,opacity .25s ease}
 .scrim{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .scrim.on{opacity:1;visibility:visible;transition:opacity .3s}
 .sheet{max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.sheet .sheet-in{padding:0 16px}
+.sheet .sheet-in{padding:0}
 .grabzone{padding:2px 0 6px;touch-action:none;cursor:grab}
 .mrow{cursor:pointer}
 .grabber{width:36px;height:5px;border-radius:9999px;background:var(--ink3);margin:0 auto 14px}
@@ -389,7 +388,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.6.49</span></h1>
+    <h1>翻译接口 <span class="ver">v1.6.50</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
@@ -467,7 +466,7 @@ section{scroll-margin-top:16px}
 </main>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="providerSheet" role="dialog" aria-label="服务商设置">
-  <div class="sheet-in"><div class="label" id="sheetTitle" style="margin-top:0"></div><div id="sheetBody"></div></div>
+  <div class="sheet-in"><div id="sheetBody"></div></div>
 </div>
 <nav class="tabwrap" aria-label="主导航">
   <div class="tabbar"><span class="tabpill" id="tabpill"></span>
@@ -599,7 +598,7 @@ function switchView(name){
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 const sheet=$("providerSheet"),scrim=$("scrim");let sheetCard=null,sheetHome=null;
-function openProvider(name){const card=$("card-"+name);if(!card)return;closeSheet(true);sheetCard=card;sheetHome=card.parentNode;$("sheetTitle").textContent=name==="Custom"?"自定义中转站 1":name==="Custom2"?"自定义中转站 2":name+"（仅填密钥）";$("sheetBody").appendChild(card);syncCards();sheet.classList.add("on");scrim.classList.add("on");}
+function openProvider(name){const card=$("card-"+name);if(!card)return;closeSheet(true);sheetCard=card;sheetHome=card.parentNode;$("sheetBody").appendChild(card);syncCards();sheet.classList.add("on");scrim.classList.add("on");}
 function closeSheet(keep){if(sheetCard&&sheetHome)sheetHome.appendChild(sheetCard);sheetCard=null;sheetHome=null;sortCards();syncCards();if(!keep){sheet.classList.remove("on");scrim.classList.remove("on");sheet.style.transform="";}}
 scrim.onclick=()=>closeSheet();
 document.querySelectorAll(".mrow").forEach(r=>r.onclick=()=>openProvider(r.dataset.provider));
