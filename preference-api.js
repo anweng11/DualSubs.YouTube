@@ -404,7 +404,7 @@ section{scroll-margin-top:16px}
     <button class="circle" id="testBtn" aria-label="测试">⚡️</button>
   </div>
   <section class="view on" id="view-settings">
-    <h1>翻译接口 <span class="ver">v1.7.8</span></h1>
+    <h1>翻译接口 <span class="ver">v1.7.9</span></h1>
     <p class="lede">选择服务商，填入密钥后保存，字幕会按这里的设置翻译。</p>
     <div class="panel enable"><div class="row tall" style="min-height:72px">
       <span class="ic">✓</span><span class="tx"><span class="t">当前生效</span><div class="s" id="status">检测中…</div></span>
